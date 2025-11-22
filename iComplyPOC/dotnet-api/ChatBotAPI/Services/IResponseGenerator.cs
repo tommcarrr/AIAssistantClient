@@ -1,6 +1,6 @@
-using iComplyAPI.Models;
+using ChatBotAPI.Models;
 
-namespace iComplyAPI.Services;
+namespace ChatBotAPI.Services;
 
 /// <summary>
 /// Service for generating simulated UK dental compliance chat responses.

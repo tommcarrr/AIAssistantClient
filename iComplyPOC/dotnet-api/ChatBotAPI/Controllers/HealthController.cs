@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace iComplyAPI.Controllers;
+namespace ChatBotAPI.Controllers;
 
 /// <summary>
 /// Provides health check endpoints for monitoring and orchestration.

@@ -1,4 +1,4 @@
-using iComplyAPI.Services;
+using ChatBotAPI.Services;
 using Serilog;
 using Serilog.Events;
 
@@ -14,7 +14,7 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    Log.Information("Starting iComply API");
+    Log.Information("Starting ChatBot API");
 
     var builder = WebApplication.CreateBuilder(args);
 

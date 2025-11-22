@@ -1,8 +1,8 @@
-using iComplyAPI.Models;
-using iComplyAPI.Services;
+using ChatBotAPI.Models;
+using ChatBotAPI.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace iComplyAPI.Controllers;
+namespace ChatBotAPI.Controllers;
 
 /// <summary>
 /// Handles chat message requests and generates dental compliance responses.

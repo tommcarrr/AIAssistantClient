@@ -3,17 +3,17 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 # Copy project file and restore dependencies
-COPY ["iComplyAPI/iComplyAPI.csproj", "iComplyAPI/"]
-RUN dotnet restore "iComplyAPI/iComplyAPI.csproj"
+COPY ["ChatBotAPI/ChatBotAPI.csproj", "ChatBotAPI/"]
+RUN dotnet restore "ChatBotAPI/ChatBotAPI.csproj"
 
 # Copy source code and build
 COPY . .
-WORKDIR "/src/iComplyAPI"
-RUN dotnet build "iComplyAPI.csproj" -c Release -o /app/build
+WORKDIR "/src/ChatBotAPI"
+RUN dotnet build "ChatBotAPI.csproj" -c Release -o /app/build
 
 # Publish stage
 FROM build AS publish
-RUN dotnet publish "iComplyAPI.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "ChatBotAPI.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
@@ -34,4 +34,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD curl --fail http://localhost:8003/health || exit 1
 
 # Run the application
-ENTRYPOINT ["dotnet", "iComplyAPI.dll"]
+ENTRYPOINT ["dotnet", "ChatBotAPI.dll"]

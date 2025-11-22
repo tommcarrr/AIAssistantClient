@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\iComplyAPI\iComplyAPI.csproj" />
+    <ProjectReference Include="..\ChatBotAPI\ChatBotAPI.csproj" />
   </ItemGroup>
 
 </Project>

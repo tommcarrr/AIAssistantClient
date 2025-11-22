@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace iComplyAPI.Models;
+namespace ChatBotAPI.Models;
 
 /// <summary>
 /// Represents a chat message request with tenant context.

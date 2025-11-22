@@ -1,7 +1,7 @@
-using iComplyAPI.Services;
-using iComplyAPI.Models;
+using ChatBotAPI.Services;
+using ChatBotAPI.Models;
 
-namespace iComplyAPI.Tests.Services;
+namespace ChatBotAPI.Tests.Services;
 
 /// <summary>
 /// Unit tests for ResponseGenerator service
