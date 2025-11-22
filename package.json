@@ -1,0 +1,31 @@
+{
+  "name": "chatbotclient",
+  "version": "1.0.0",
+  "description": "Chat widget and sample React application monorepo",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:widget && npm run build:sample",
+    "build:widget": "cd widget && npm run build",
+    "build:sample": "cd sample-app && npm run build",
+    "test": "cd widget && npm test",
+    "lint": "npm run lint:widget && npm run lint:sample",
+    "lint:widget": "cd widget && npm run lint",
+    "lint:sample": "cd sample-app && npm run lint",
+    "format": "npm run format:widget && npm run format:sample",
+    "format:widget": "cd widget && npm run format",
+    "format:sample": "cd sample-app && npm run format",
+    "format:check": "npm run format:check:widget && npm run format:check:sample",
+    "format:check:widget": "cd widget && npm run format:check",
+    "format:check:sample": "cd sample-app && npm run format:check",
+    "ci": "npm run lint && npm run format:check && npm run test && npm run build"
+  },
+  "keywords": [
+    "chat",
+    "widget",
+    "react",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,36 @@
+services:
+  # Widget CDN - NGINX serving the built widget files
+  widget-cdn:
+    build:
+      context: ./widget
+      dockerfile: Dockerfile
+    container_name: chat-widget-cdn
+    ports:
+      - "9080:80"
+    networks:
+      - chatbot-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Sample App - React application loading widget from CDN
+  sample-app:
+    build:
+      context: ./sample-app
+      dockerfile: Dockerfile
+    container_name: chat-widget-sample-app
+    ports:
+      - "3000:80"
+    networks:
+      - chatbot-network
+    depends_on:
+      - widget-cdn
+    environment:
+      - WIDGET_CDN_URL=http://widget-cdn:80
+
+networks:
+  chatbot-network:
+    driver: bridge

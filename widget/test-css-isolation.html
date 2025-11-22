@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS Isolation Test</title>
+    <style>
+      /* Aggressive page styles that would break the widget without Shadow DOM */
+      * {
+        box-sizing: content-box !important;
+        margin: 10px !important;
+        padding: 10px !important;
+      }
+
+      body {
+        font-family: 'Comic Sans MS', cursive !important;
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4) !important;
+        color: yellow !important;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        color: lime !important;
+        font-size: 50px !important;
+        text-transform: uppercase !important;
+      }
+
+      button {
+        background: red !important;
+        color: white !important;
+        border: 5px solid black !important;
+        font-size: 24px !important;
+        border-radius: 50% !important;
+        padding: 30px !important;
+      }
+
+      div {
+        border: 3px dashed purple !important;
+        background: rgba(255, 255, 0, 0.3) !important;
+      }
+
+      textarea,
+      input {
+        background: pink !important;
+        color: red !important;
+        border: 5px solid orange !important;
+        font-size: 20px !important;
+      }
+
+      svg {
+        fill: lime !important;
+        width: 100px !important;
+        height: 100px !important;
+      }
+
+      /* Try to target widget classes specifically */
+      .chat-widget-icon {
+        background: purple !important;
+        width: 200px !important;
+        height: 200px !important;
+      }
+
+      .chat-widget-panel {
+        background: orange !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+
+      .chat-widget-header {
+        background: green !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div style="max-width: 800px; margin: 20px auto; padding: 20px; background: white">
+      <h1>CSS Isolation Test</h1>
+      <p>
+        This page has <strong>extremely aggressive CSS</strong> that tries to break everything.
+        The chat widget should remain completely unaffected thanks to Shadow DOM isolation.
+      </p>
+
+      <h2>What's Being Tested:</h2>
+      <ul>
+        <li>Page styles with !important modifiers</li>
+        <li>Universal selector (*) affecting all elements</li>
+        <li>Specific class name conflicts (.chat-widget-*)</li>
+        <li>Element selectors (div, button, h3, svg, etc.)</li>
+        <li>Box model conflicts (box-sizing, margin, padding)</li>
+      </ul>
+
+      <h3>Expected Results:</h3>
+      <ul>
+        <li>✅ Widget icon is 60px circle with blue background (not affected by page styles)</li>
+        <li>✅ Widget panel is 380x600px with proper styling</li>
+        <li>✅ Widget buttons are small and properly styled</li>
+        <li>✅ Widget text is normal sized and readable</li>
+        <li>✅ No yellow backgrounds or purple borders on widget elements</li>
+      </ul>
+
+      <div>
+        <h4>These Page Elements ARE Affected:</h4>
+        <button>This Button Has Ugly Styles</button>
+        <input type="text" value="This input is styled badly" />
+        <p>
+          All page content should look terrible, but the widget should look perfect thanks to
+          Shadow DOM isolation!
+        </p>
+      </div>
+    </div>
+
+    <script src="./dist/chat-widget.umd.cjs"></script>
+    <script>
+      // Initialize the widget
+      ChatWidget.init({
+        title: 'Isolated Widget',
+        position: 'bottom-right',
+        enablePersistence: false,
+        onUserMessage: (message) => {
+          console.log('User message:', message);
+          setTimeout(() => {
+            ChatWidget.receiveMessage(`Echo: ${message}`);
+          }, 500);
+        },
+      });
+
+      // Show the widget
+      ChatWidget.show();
+
+      // Log confirmation
+      console.log('✅ Widget loaded with Shadow DOM isolation');
+      console.log('🔒 Page styles cannot penetrate Shadow DOM boundary');
+      console.log('🎨 Widget styles cannot leak to page');
+    </script>
+  </body>
+</html>

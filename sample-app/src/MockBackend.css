@@ -1,0 +1,30 @@
+.mock-backend {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 2rem;
+}
+
+.mock-backend h3 {
+  margin-top: 0;
+  color: #333;
+  border-bottom: 2px solid #48bb78;
+  padding-bottom: 0.5rem;
+}
+
+.mock-backend p {
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+.button-group button.highlight {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  font-weight: 600;
+}
+
+.button-group button.highlight:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Widget UI Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f0f0f0;
+      }
+      .controls {
+        max-width: 600px;
+        margin: 20px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        margin-top: 0;
+      }
+      button {
+        margin: 5px;
+        padding: 10px 20px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .section {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 4px;
+      }
+      .section h2 {
+        margin-top: 0;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <h1>Widget UI Test</h1>
+
+      <div class="section">
+        <h2>Visibility Controls</h2>
+        <button onclick="ChatWidget.show()">Show</button>
+        <button onclick="ChatWidget.hide()">Hide</button>
+        <button onclick="ChatWidget.expand()">Expand</button>
+        <button onclick="ChatWidget.collapse()">Collapse</button>
+      </div>
+
+      <div class="section">
+        <h2>Fullscreen</h2>
+        <button onclick="ChatWidget.enterFullscreen()">Enter Fullscreen</button>
+        <button onclick="ChatWidget.exitFullscreen()">Exit Fullscreen</button>
+        <button onclick="ChatWidget.toggleFullscreen()">Toggle Fullscreen</button>
+      </div>
+
+      <div class="section">
+        <h2>Position</h2>
+        <button onclick="ChatWidget.setPosition('bottom-right')">Bottom Right</button>
+        <button onclick="ChatWidget.setPosition('bottom-left')">Bottom Left</button>
+        <button onclick="ChatWidget.setPosition('top-right')">Top Right</button>
+        <button onclick="ChatWidget.setPosition('top-left')">Top Left</button>
+      </div>
+
+      <div class="section">
+        <h2>Content</h2>
+        <button onclick="ChatWidget.setTitle('New Title')">Change Title</button>
+        <button onclick="ChatWidget.setThinking(true)">Show Thinking</button>
+        <button onclick="ChatWidget.setThinking(false)">Hide Thinking</button>
+        <button onclick="sendTestMessage()">Send Bot Message</button>
+      </div>
+
+      <div class="section">
+        <h2>Messages</h2>
+        <button onclick="ChatWidget.receiveMessage('Hello! How can I help you?')">
+          Receive Message
+        </button>
+        <button onclick="sendMultipleMessages()">Send Multiple Messages</button>
+        <button onclick="ChatWidget.clearConversation()">Clear Conversation</button>
+      </div>
+    </div>
+
+    <script src="./dist/chat-widget.umd.cjs"></script>
+    <script>
+      // Initialize the widget
+      ChatWidget.init({
+        title: 'Test Chat Widget',
+        position: 'bottom-right',
+        enablePersistence: false,
+        onUserMessage: (message) => {
+          console.log('User message:', message);
+          // Echo back
+          setTimeout(() => {
+            ChatWidget.receiveMessage(`You said: ${message}`);
+          }, 500);
+        },
+        onExpand: () => {
+          console.log('Widget expanded');
+        },
+        onCollapse: () => {
+          console.log('Widget collapsed');
+        },
+        onFullscreenChange: (isFullscreen) => {
+          console.log('Fullscreen:', isFullscreen);
+        },
+        onError: (error) => {
+          console.error('Widget error:', error);
+        },
+      });
+
+      // Show the widget initially
+      ChatWidget.show();
+
+      function sendTestMessage() {
+        const messages = [
+          'Hello! How can I help you today?',
+          'I can assist you with any questions.',
+          'Feel free to ask me anything!',
+          'What would you like to know?',
+        ];
+        const message = messages[Math.floor(Math.random() * messages.length)];
+        ChatWidget.receiveMessage(message);
+      }
+
+      function sendMultipleMessages() {
+        ChatWidget.receiveMessages([
+          'Message 1: Hello!',
+          'Message 2: How are you?',
+          'Message 3: This is a test.',
+        ]);
+      }
+    </script>
+  </body>
+</html>

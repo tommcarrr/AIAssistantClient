@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Widget - Implementation Guide</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f8f9fa;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      opacity: 0.95;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #667eea;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e9ecef;
+    }
+
+    h3 {
+      color: #495057;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .code-block {
+      background: #282c34;
+      color: #abb2bf;
+      padding: 1.5rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 1rem 0;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .code-block code {
+      font-family: inherit;
+    }
+
+    .keyword { color: #c678dd; }
+    .string { color: #98c379; }
+    .function { color: #61afef; }
+    .comment { color: #5c6370; font-style: italic; }
+    .property { color: #e06c75; }
+
+    .table-container {
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th {
+      background: #667eea;
+      color: white;
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    tr:hover {
+      background: #f8f9fa;
+    }
+
+    .method-signature {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      color: #667eea;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+
+    .badge-required { background: #ffc107; color: #000; }
+    .badge-optional { background: #e9ecef; color: #495057; }
+    .badge-version { background: #667eea; color: white; }
+
+    .quick-start {
+      background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+      border-left: 4px solid #667eea;
+    }
+
+    .warning {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+
+    .info {
+      background: #d1ecf1;
+      border-left: 4px solid #17a2b8;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+
+    .success {
+      background: #d4edda;
+      border-left: 4px solid #28a745;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+
+    .toc {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+    }
+
+    .toc ul {
+      list-style: none;
+      padding-left: 1rem;
+    }
+
+    .toc a {
+      color: #667eea;
+      text-decoration: none;
+      display: block;
+      padding: 0.25rem 0;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: #6c757d;
+      border-top: 1px solid #e9ecef;
+      margin-top: 2rem;
+    }
+
+    ul, ol {
+      margin-left: 1.5rem;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    li {
+      margin-bottom: 0.25rem;
+    }
+
+    a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 Chat Widget</h1>
+    <p>Embeddable JavaScript Chat Widget - Implementation Guide</p>
+    <p><span class="badge badge-version">v1.0.0</span></p>
+  </div>
+
+  <div class="container">
+    <div class="card toc">
+      <h2>📋 Table of Contents</h2>
+      <ul>
+        <li><a href="#quick-start">Quick Start</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#api-reference">API Reference</a></li>
+        <li><a href="#configuration">Configuration Options</a></li>
+        <li><a href="#events">Event Callbacks</a></li>
+        <li><a href="#examples">Code Examples</a></li>
+        <li><a href="#typescript">TypeScript Support</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ul>
+    </div>
+
+    <div id="quick-start" class="card quick-start">
+      <h2>⚡ Quick Start</h2>
+      <p>Get started in under 2 minutes:</p>
+
+      <div class="info">
+        <strong>✨ Markdown Support:</strong> The widget automatically renders basic markdown including <strong>**bold**</strong>, <em>*italic*</em>, <code>`code`</code>, and [links](url).
+      </div>
+
+      <h3>1. Add Script Tag</h3>
+      <div class="code-block">
+<code><span class="comment">&lt;!-- Add to your HTML head or body --&gt;</span>
+<span class="keyword">&lt;script</span> <span class="property">src</span>=<span class="string">"http://your-cdn-url/chat-widget.umd.js"</span><span class="keyword">&gt;&lt;/script&gt;</span></code>
+      </div>
+
+      <h3>2. Initialize Widget</h3>
+      <div class="code-block">
+<code><span class="keyword">&lt;script&gt;</span>
+  <span class="comment">// Wait for script to load</span>
+  <span class="keyword">window</span>.<span class="function">addEventListener</span>(<span class="string">'DOMContentLoaded'</span>, <span class="keyword">function</span>() {
+    <span class="comment">// Initialize the chat widget</span>
+    <span class="keyword">window</span>.ChatWidget.<span class="function">init</span>({
+      <span class="property">title</span>: <span class="string">'Chat Support'</span>,
+      <span class="property">onUserMessage</span>: <span class="keyword">function</span>(message) {
+        <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'User sent:'</span>, message);
+        
+        <span class="comment">// Send to your backend API</span>
+        <span class="function">fetch</span>(<span class="string">'/api/chat'</span>, {
+          <span class="property">method</span>: <span class="string">'POST'</span>,
+          <span class="property">headers</span>: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> },
+          <span class="property">body</span>: <span class="keyword">JSON</span>.<span class="function">stringify</span>({ message: message })
+        })
+        .<span class="function">then</span>(<span class="keyword">function</span>(res) { <span class="keyword">return</span> res.<span class="function">json</span>(); })
+        .<span class="function">then</span>(<span class="keyword">function</span>(data) {
+          <span class="comment">// Display bot response</span>
+          <span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessage</span>(data.reply);
+        });
+      }
+    });
+  });
+<span class="keyword">&lt;/script&gt;</span></code>
+      </div>
+
+      <div class="success">
+        <strong>✅ That's it!</strong> Your chat widget is now live and ready to receive messages.
+      </div>
+    </div>
+
+    <div id="installation" class="card">
+      <h2>📦 Installation</h2>
+
+      <h3>CDN (Recommended)</h3>
+      <p>Simply include the script tag in your HTML:</p>
+      <div class="code-block">
+<code><span class="keyword">&lt;script</span> <span class="property">src</span>=<span class="string">"http://localhost:9080/chat-widget.umd.js"</span><span class="keyword">&gt;&lt;/script&gt;</span></code>
+      </div>
+
+      <h3>TypeScript Support</h3>
+      <p>For TypeScript projects, download the type definitions:</p>
+      <div class="code-block">
+<code><span class="comment">// Download from CDN</span>
+<span class="string">"http://localhost:9080/chat-widget.d.ts"</span>
+
+<span class="comment">// Reference in your project</span>
+<span class="keyword">declare</span> <span class="keyword">global</span> {
+  <span class="keyword">interface</span> <span class="function">Window</span> {
+    <span class="property">ChatWidget</span>: <span class="keyword">typeof</span> <span class="keyword">import</span>(<span class="string">'./chat-widget'</span>);
+  }
+}</code>
+      </div>
+    </div>
+
+    <div id="api-reference" class="card">
+      <h2>📖 API Reference</h2>
+      <p>Complete reference for all available methods:</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Description</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method-signature">init(config)</span></td>
+              <td>Initialize the widget with configuration</td>
+              <td>config: ChatWidgetConfig</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">show()</span></td>
+              <td>Show the widget (if hidden)</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">hide()</span></td>
+              <td>Hide the widget completely</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">expand()</span></td>
+              <td>Expand the chat panel</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">collapse()</span></td>
+              <td>Collapse to icon only</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">enterFullscreen()</span></td>
+              <td>Enter fullscreen mode</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">exitFullscreen()</span></td>
+              <td>Exit fullscreen mode</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">toggleFullscreen()</span></td>
+              <td>Toggle fullscreen mode</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">setThinking(enabled)</span></td>
+              <td>Show/hide typing indicator</td>
+              <td>enabled: boolean</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">receiveMessage(message, prompts?)</span></td>
+              <td>Display a bot message with optional follow-up prompts</td>
+              <td>message: string, prompts?: FollowUpPrompt[]</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">receiveMessages(messages)</span></td>
+              <td>Display multiple bot messages</td>
+              <td>messages: string[]</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">setTitle(title)</span></td>
+              <td>Change widget title</td>
+              <td>title: string</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">setPosition(position)</span></td>
+              <td>Change widget position</td>
+              <td>position: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">setTheme(theme)</span></td>
+              <td>Update widget colors and styling</td>
+              <td>theme: ChatWidgetTheme</td>
+            </tr>
+            <tr>
+              <td><span class="method-signature">clearConversation()</span></td>
+              <td>Clear all messages</td>
+              <td>None</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="configuration" class="card">
+      <h2>⚙️ Configuration Options</h2>
+      <p>Customize the widget behavior with these configuration options:</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>title</strong></td>
+              <td>string</td>
+              <td>'Chat'</td>
+              <td>Widget header title</td>
+            </tr>
+            <tr>
+              <td><strong>theme</strong></td>
+              <td>ChatWidgetTheme</td>
+              <td>{}</td>
+              <td>Custom colors, fonts, and styling (see Theme Options below)</td>
+            </tr>
+            <tr>
+              <td><strong>position</strong></td>
+              <td>'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'</td>
+              <td>'bottom-right'</td>
+              <td>Screen position</td>
+            </tr>
+            <tr>
+              <td><strong>initialState</strong></td>
+              <td>'collapsed' | 'expanded' | 'hidden'</td>
+              <td>'collapsed'</td>
+              <td>Initial visibility state</td>
+            </tr>
+            <tr>
+              <td><strong>enablePersistence</strong></td>
+              <td>boolean</td>
+              <td>true</td>
+              <td>Save messages to localStorage</td>
+            </tr>
+            <tr>
+              <td><strong>onUserMessage</strong></td>
+              <td>(message: string) => void</td>
+              <td>undefined</td>
+              <td>Callback when user sends message</td>
+            </tr>
+            <tr>
+              <td><strong>onOpen</strong></td>
+              <td>() => void</td>
+              <td>undefined</td>
+              <td>Callback when widget opens</td>
+            </tr>
+            <tr>
+              <td><strong>onClose</strong></td>
+              <td>() => void</td>
+              <td>undefined</td>
+              <td>Callback when widget closes</td>
+            </tr>
+            <tr>
+              <td><strong>onExpand</strong></td>
+              <td>() => void</td>
+              <td>undefined</td>
+              <td>Callback when widget expands</td>
+            </tr>
+            <tr>
+              <td><strong>onCollapse</strong></td>
+              <td>() => void</td>
+              <td>undefined</td>
+              <td>Callback when widget collapses</td>
+            </tr>
+            <tr>
+              <td><strong>onFullscreenChange</strong></td>
+              <td>(isFullscreen: boolean) => void</td>
+              <td>undefined</td>
+              <td>Callback when fullscreen changes</td>
+            </tr>
+            <tr>
+              <td><strong>onError</strong></td>
+              <td>(error: Error) => void</td>
+              <td>undefined</td>
+              <td>Callback for error handling</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎨 Theme Options</h2>
+      <p>Customize the appearance of the widget with these theme properties:</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>primaryColor</strong></td>
+              <td>string</td>
+              <td>'#007bff'</td>
+              <td>Primary color for buttons and accents</td>
+            </tr>
+            <tr>
+              <td><strong>backgroundColor</strong></td>
+              <td>string</td>
+              <td>'#ffffff'</td>
+              <td>Background color of the chat panel</td>
+            </tr>
+            <tr>
+              <td><strong>textColor</strong></td>
+              <td>string</td>
+              <td>'#212529'</td>
+              <td>Text color for messages</td>
+            </tr>
+            <tr>
+              <td><strong>userMessageColor</strong></td>
+              <td>string</td>
+              <td>'#007bff'</td>
+              <td>Background color for user message bubbles</td>
+            </tr>
+            <tr>
+              <td><strong>botMessageColor</strong></td>
+              <td>string</td>
+              <td>'#ffffff'</td>
+              <td>Background color for bot message bubbles</td>
+            </tr>
+            <tr>
+              <td><strong>headerColor</strong></td>
+              <td>string</td>
+              <td>'#007bff'</td>
+              <td>Background color of the header</td>
+            </tr>
+            <tr>
+              <td><strong>fontFamily</strong></td>
+              <td>string</td>
+              <td>System default</td>
+              <td>Font family for all text</td>
+            </tr>
+            <tr>
+              <td><strong>borderRadius</strong></td>
+              <td>number</td>
+              <td>12</td>
+              <td>Border radius in pixels for rounded corners</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="events" class="card">
+      <h2>🔔 Event Callbacks</h2>
+      
+      <h3>onUserMessage</h3>
+      <p>Fired when the user sends a message. This is where you integrate with your backend:</p>
+      <div class="code-block">
+<code><span class="property">onUserMessage</span>: <span class="keyword">function</span>(message) {
+  <span class="comment">// Send to your API</span>
+  <span class="function">fetch</span>(<span class="string">'/api/chat'</span>, {
+    <span class="property">method</span>: <span class="string">'POST'</span>,
+    <span class="property">body</span>: <span class="keyword">JSON</span>.<span class="function">stringify</span>({ message })
+  })
+  .<span class="function">then</span>(res => res.<span class="function">json</span>())
+  .<span class="function">then</span>(data => {
+    <span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessage</span>(data.reply);
+  });
+}</code>
+      </div>
+
+      <h3>Lifecycle Events</h3>
+      <div class="code-block">
+<code><span class="keyword">window</span>.ChatWidget.<span class="function">init</span>({
+  <span class="property">onOpen</span>: <span class="keyword">function</span>() {
+    <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'Widget opened'</span>);
+  },
+  <span class="property">onClose</span>: <span class="keyword">function</span>() {
+    <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'Widget closed'</span>);
+  },
+  <span class="property">onExpand</span>: <span class="keyword">function</span>() {
+    <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'Widget expanded'</span>);
+  },
+  <span class="property">onCollapse</span>: <span class="keyword">function</span>() {
+    <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'Widget collapsed'</span>);
+  },
+  <span class="property">onFullscreenChange</span>: <span class="keyword">function</span>(isFullscreen) {
+    <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'Fullscreen:'</span>, isFullscreen);
+  }
+});</code>
+      </div>
+    </div>
+
+    <div id="examples" class="card">
+      <h2>💡 Code Examples</h2>
+
+      <h3>Custom Theme</h3>
+      <p>Initialize with a custom theme or update it dynamically:</p>
+      <div class="code-block">
+<code><span class="comment">// Set theme during initialization</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">init</span>({
+  <span class="property">theme</span>: {
+    <span class="property">primaryColor</span>: <span class="string">'#6f42c1'</span>,
+    <span class="property">headerColor</span>: <span class="string">'#6f42c1'</span>,
+    <span class="property">userMessageColor</span>: <span class="string">'#6f42c1'</span>,
+    <span class="property">botMessageColor</span>: <span class="string">'#f8f9fa'</span>,
+    <span class="property">fontFamily</span>: <span class="string">'Arial, sans-serif'</span>,
+    <span class="property">borderRadius</span>: <span class="string">8</span>
+  }
+});
+
+<span class="comment">// Or update theme dynamically</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">setTheme</span>({
+  <span class="property">primaryColor</span>: <span class="string">'#28a745'</span>,
+  <span class="property">headerColor</span>: <span class="string">'#28a745'</span>
+});</code>
+      </div>
+
+      <h3>Markdown Formatting</h3>
+      <p>Messages automatically support basic markdown:</p>
+      <div class="code-block">
+<code><span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessage</span>(
+  <span class="string">'Here are **formatting** examples:\n'</span> +
+  <span class="string">'- Use *italic* for emphasis\n'</span> +
+  <span class="string">'- Use **bold** for strong text\n'</span> +
+  <span class="string">'- Use `code` for inline code\n'</span> +
+  <span class="string">'- Create [links](https://example.com)'</span>
+);</code>
+      </div>
+
+      <h3>Follow-Up Prompts</h3>
+      <p>Show clickable prompt buttons with bot messages:</p>
+      <div class="code-block">
+<code><span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessage</span>(
+  <span class="string">'How can I help you today?'</span>,
+  [
+    { <span class="property">text</span>: <span class="string">'📦 Track my order'</span>, <span class="property">message</span>: <span class="string">'I want to track my order'</span> },
+    { <span class="property">text</span>: <span class="string">'💬 Get support'</span>, <span class="property">message</span>: <span class="string">'I need help with my account'</span> },
+    { <span class="property">text</span>: <span class="string">'👤 Talk to agent'</span>, <span class="property">message</span>: <span class="string">'Connect me with a human'</span> }
+  ]
+);</code>
+      </div>
+
+      <h3>Thinking Indicator</h3>
+      <p>Show typing indicator while processing:</p>
+      <div class="code-block">
+<code><span class="property">onUserMessage</span>: <span class="keyword">function</span>(message) {
+  <span class="comment">// Show thinking indicator</span>
+  <span class="keyword">window</span>.ChatWidget.<span class="function">setThinking</span>(<span class="keyword">true</span>);
+  
+  <span class="function">fetch</span>(<span class="string">'/api/chat'</span>, {
+    <span class="property">method</span>: <span class="string">'POST'</span>,
+    <span class="property">body</span>: <span class="keyword">JSON</span>.<span class="function">stringify</span>({ message })
+  })
+  .<span class="function">then</span>(res => res.<span class="function">json</span>())
+  .<span class="function">then</span>(data => {
+    <span class="comment">// Hide thinking indicator</span>
+    <span class="keyword">window</span>.ChatWidget.<span class="function">setThinking</span>(<span class="keyword">false</span>);
+    <span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessage</span>(data.reply);
+  });
+}</code>
+      </div>
+
+      <h3>Position Control</h3>
+      <div class="code-block">
+<code><span class="comment">// Change position dynamically</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">setPosition</span>(<span class="string">'bottom-left'</span>);
+
+<span class="comment">// Or set in config</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">init</span>({
+  <span class="property">position</span>: <span class="string">'top-right'</span>
+});</code>
+      </div>
+
+      <h3>Disable Persistence</h3>
+      <div class="code-block">
+<code><span class="comment">// For sensitive conversations</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">init</span>({
+  <span class="property">enablePersistence</span>: <span class="keyword">false</span>
+});</code>
+      </div>
+
+      <h3>Multiple Messages</h3>
+      <div class="code-block">
+<code><span class="comment">// Send multiple messages at once</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessages</span>([
+  <span class="string">'Hello! 👋'</span>,
+  <span class="string">'Welcome to our support chat.'</span>,
+  <span class="string">'How can I assist you today?'</span>
+]);</code>
+      </div>
+    </div>
+
+    <div id="typescript" class="card">
+      <h2>📘 TypeScript Support</h2>
+      <p>Full TypeScript definitions are available:</p>
+
+      <div class="code-block">
+<code><span class="comment">// chat-widget.d.ts</span>
+<span class="keyword">declare</span> <span class="keyword">global</span> {
+  <span class="keyword">interface</span> <span class="function">Window</span> {
+    <span class="property">ChatWidget</span>: {
+      <span class="function">init</span>(config: ChatWidgetConfig): <span class="keyword">void</span>;
+      <span class="function">show</span>(): <span class="keyword">void</span>;
+      <span class="function">hide</span>(): <span class="keyword">void</span>;
+      <span class="function">expand</span>(): <span class="keyword">void</span>;
+      <span class="function">collapse</span>(): <span class="keyword">void</span>;
+      <span class="function">receiveMessage</span>(message: <span class="keyword">string</span>, prompts?: FollowUpPrompt[]): <span class="keyword">void</span>;
+      <span class="comment">// ... all other methods</span>
+    };
+  }
+}
+
+<span class="keyword">interface</span> <span class="function">FollowUpPrompt</span> {
+  <span class="property">text</span>: <span class="keyword">string</span>;
+  <span class="property">message</span>: <span class="keyword">string</span>;
+}</code>
+      </div>
+
+      <div class="info">
+        <strong>📥 Download:</strong> <a href="./chat-widget.d.ts" download>chat-widget.d.ts</a>
+      </div>
+    </div>
+
+    <div id="troubleshooting" class="card">
+      <h2>🔧 Troubleshooting</h2>
+
+      <h3>Widget Not Appearing</h3>
+      <div class="warning">
+        <strong>Check:</strong>
+        <ul>
+          <li>Script tag is included before initialization</li>
+          <li>No JavaScript errors in console</li>
+          <li>Widget not initialized with <code>initialState: 'hidden'</code></li>
+          <li>No CSS conflicts with z-index</li>
+        </ul>
+      </div>
+
+      <h3>Messages Not Sending</h3>
+      <div class="code-block">
+<code><span class="comment">// Verify callback is set</span>
+<span class="keyword">window</span>.ChatWidget.<span class="function">init</span>({
+  <span class="property">onUserMessage</span>: <span class="keyword">function</span>(msg) {
+    <span class="keyword">console</span>.<span class="function">log</span>(<span class="string">'Received:'</span>, msg);
+  }
+});</code>
+      </div>
+
+      <h3>CORS Issues</h3>
+      <p>If loading from a different domain, ensure CORS headers are set:</p>
+      <div class="code-block">
+<code>Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, OPTIONS</code>
+      </div>
+
+      <h3>Input Not Re-enabling</h3>
+      <p>Always call <code>setThinking(false)</code> or <code>receiveMessage()</code> after processing:</p>
+      <div class="code-block">
+<code><span class="keyword">try</span> {
+  <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/chat'</span>, { ... });
+  <span class="keyword">const</span> data = <span class="keyword">await</span> response.<span class="function">json</span>();
+  <span class="keyword">window</span>.ChatWidget.<span class="function">receiveMessage</span>(data.reply);
+} <span class="keyword">catch</span> (error) {
+  <span class="comment">// Important: Re-enable input on error</span>
+  <span class="keyword">window</span>.ChatWidget.<span class="function">setThinking</span>(<span class="keyword">false</span>);
+  <span class="keyword">console</span>.<span class="function">error</span>(error);
+}</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🌐 CDN Resources</h2>
+      <p>Available files on this CDN:</p>
+      <ul>
+        <li><a href="./chat-widget.umd.js">chat-widget.umd.js</a> - Main widget bundle</li>
+        <li><a href="./chat-widget.d.ts">chat-widget.d.ts</a> - TypeScript definitions</li>
+        <li><a href="./">index.html</a> - This documentation</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>📞 Support</h2>
+      <p>Need help? Check out these resources:</p>
+      <ul>
+        <li><strong>GitHub:</strong> Report issues and contribute</li>
+        <li><strong>Documentation:</strong> Full README in the repository</li>
+        <li><strong>Examples:</strong> Check the sample-app folder</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Chat Widget v1.0.0 | Built with TypeScript & Vite</p>
+    <p>© 2025 - MIT License</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop, feature/**]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install widget dependencies
+        run: cd widget && npm ci
+
+      - name: Install sample-app dependencies
+        run: cd sample-app && npm ci
+
+      - name: Lint widget
+        run: cd widget && npm run lint
+
+      - name: Lint sample-app
+        run: cd sample-app && npm run lint
+
+      - name: Format check widget
+        run: cd widget && npm run format:check
+
+      - name: Format check sample-app
+        run: cd sample-app && npm run format:check
+
+      - name: Run widget tests
+        run: cd widget && npm test
+
+      - name: Build widget
+        run: cd widget && npm run build
+
+      - name: Build sample-app
+        run: cd sample-app && npm run build
+
+      - name: Upload widget artifacts
+        if: matrix.node-version == '20.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: widget-dist
+          path: widget/dist/
+          retention-days: 7
+
+      - name: Upload sample-app artifacts
+        if: matrix.node-version == '20.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-app-dist
+          path: sample-app/dist/
+          retention-days: 7

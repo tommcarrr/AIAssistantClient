@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Widget CDN Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .test-controls {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .log {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            margin: 5px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chat Widget CDN Test</h1>
+    <p>This page tests loading the chat widget from the Docker CDN container.</p>
+    
+    <div class="test-controls">
+        <h2>Widget Controls</h2>
+        <button onclick="testShow()">Show</button>
+        <button onclick="testHide()">Hide</button>
+        <button onclick="testExpand()">Expand</button>
+        <button onclick="testCollapse()">Collapse</button>
+        <button onclick="testFullscreen()">Toggle Fullscreen</button>
+        <button onclick="testThinking()">Toggle Thinking</button>
+        <button onclick="testMessage()">Send Bot Message</button>
+        <button onclick="testClear()">Clear Conversation</button>
+    </div>
+
+    <div class="log">
+        <h3>Event Log</h3>
+        <div id="log"></div>
+    </div>
+
+    <script src="http://localhost:3000/chat-widget.umd.cjs"></script>
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // Verify widget is loaded
+        if (typeof window.ChatWidget !== 'undefined') {
+            log('✅ ChatWidget loaded successfully from CDN');
+        } else {
+            log('❌ ChatWidget failed to load');
+        }
+
+        // Initialize the widget
+        window.ChatWidget.init({
+            title: 'Test Chat Widget',
+            position: 'bottom-right',
+            enablePersistence: true,
+            onUserMessage: (message) => {
+                log(`User message: ${message}`);
+            },
+            onOpen: () => {
+                log('Widget opened');
+            },
+            onClose: () => {
+                log('Widget closed');
+            },
+            onExpand: () => {
+                log('Widget expanded');
+            },
+            onCollapse: () => {
+                log('Widget collapsed');
+            },
+            onFullscreenChange: (isFullscreen) => {
+                log(`Fullscreen: ${isFullscreen}`);
+            },
+            onError: (error) => {
+                log(`Error: ${error.message}`);
+            }
+        });
+
+        log('Widget initialized');
+
+        // Test functions
+        function testShow() {
+            window.ChatWidget.show();
+            log('show() called');
+        }
+
+        function testHide() {
+            window.ChatWidget.hide();
+            log('hide() called');
+        }
+
+        function testExpand() {
+            window.ChatWidget.expand();
+            log('expand() called');
+        }
+
+        function testCollapse() {
+            window.ChatWidget.collapse();
+            log('collapse() called');
+        }
+
+        function testFullscreen() {
+            window.ChatWidget.toggleFullscreen();
+            log('toggleFullscreen() called');
+        }
+
+        let thinkingState = false;
+        function testThinking() {
+            thinkingState = !thinkingState;
+            window.ChatWidget.setThinking(thinkingState);
+            log(`setThinking(${thinkingState}) called`);
+        }
+
+        function testMessage() {
+            const messages = [
+                'Hello! How can I help you today?',
+                'I can answer your questions.',
+                'Feel free to ask me anything!'
+            ];
+            const message = messages[Math.floor(Math.random() * messages.length)];
+            window.ChatWidget.receiveMessage(message);
+            log(`receiveMessage() called with: "${message}"`);
+        }
+
+        function testClear() {
+            window.ChatWidget.clearConversation();
+            log('clearConversation() called');
+        }
+
+        // Auto-show the widget after a short delay
+        setTimeout(() => {
+            window.ChatWidget.show();
+            log('Auto-showing widget');
+        }, 500);
+    </script>
+</body>
+</html>
