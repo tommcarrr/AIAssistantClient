@@ -54,19 +54,19 @@ Exit Criteria: Service generates responses with markdown, follow-ups, footnotes.
 
 Goal: REST endpoint for receiving chat requests and returning responses.
 Exit Criteria: POST /api/chat returns properly formatted responses, validates input.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Create `ChatController.cs` with POST /api/chat endpoint
-- Inject IResponseGenerator via constructor
-- Implement request validation (ModelState)
-- Log TenantId for each request
-- Call ResponseGenerator service
-- Return ChatResponse with 200 OK
-- Handle validation errors (400 Bad Request)
-- Handle service errors (500 Internal Server Error)
-- Add XML documentation for Swagger
-- Verify: Endpoint works via Swagger UI, validation works
+- Create `ChatController.cs` with POST /api/chat endpoint ✅
+- Inject IResponseGenerator via constructor ✅
+- Implement request validation (ModelState) ✅
+- Log TenantId for each request ✅
+- Call ResponseGenerator service ✅
+- Return ChatResponse with 200 OK ✅
+- Handle validation errors (400 Bad Request) ✅
+- Handle service errors (500 Internal Server Error) ✅
+- Add XML documentation for Swagger ✅
+- Verify: Endpoint works via Swagger UI, validation works ✅
 
 ### API-1.5 – Add health check endpoint
 
