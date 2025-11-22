@@ -1,107 +1,636 @@
 # BACKLOG.md
 
-This file contains the work breakdown into epics, user stories, and tasks.
+This file contains the work breakdown into epics, user stories, and tasks for the iComply POC.
 
-## EPIC 1: Widget Infrastructure & Build
+## EPIC 1: .NET 8 API Backend
 
-### W-1.1 – Initialize widget project structure ✅
+### API-1.1 – Initialize .NET 8 API project
 
-Goal: Create base TS project, bundler, tests.
-Exit Criteria: Build passes, global ChatWidget available.
-**Status:** Complete - TypeScript project initialized with Vite bundler, Vitest testing, ESLint, Prettier. Build produces UMD bundle with `window.ChatWidget` global API. All 25 unit tests pass.
+Goal: Create ASP.NET Core 8 Web API project with basic structure.
+Exit Criteria: Solution builds successfully, runs on port 8003, Swagger available.
+**Status:** Not Started
 
-### W-1.2 – Dockerfile for CDN container ✅
+**Tasks:**
+- Create solution and project: `dotnet new webapi -n iComplyAPI`
+- Configure project for .NET 8, C# 12
+- Add Swagger/OpenAPI
+- Set up project structure (Controllers, Models, Services folders)
+- Configure port 8003 in launchSettings.json
+- Create README.md with setup instructions
+- Verify: `dotnet build` passes, `dotnet run` starts server
 
-Goal: NGINX static server.
-Exit Criteria: Serves chat-widget.js locally.
-**Status:** Complete - Multi-stage Dockerfile with Node.js build and NGINX production server. Includes optimized nginx.conf with CORS headers, gzip compression, caching, and health check endpoint. Successfully builds and serves widget files on port 80.
+### API-1.2 – Create models and DTOs
 
-## EPIC 2: Widget UI & State Management
+Goal: Define request/response models for chat API.
+Exit Criteria: Models created with validation attributes, built successfully.
+**Status:** Not Started
 
-### W-2.1 – Widget DOM, icon, panel ✅
+**Tasks:**
+- Create `ChatRequest.cs` with Message and TenantId properties
+- Create `ChatResponse.cs` with Response, FollowUpQuestions, Footnotes properties
+- Create `Footnote.cs` with DocumentName and DocumentId properties
+- Add data annotations for validation (Required, MaxLength)
+- Add XML documentation comments
+- Verify: Models compile, validation attributes work
 
-Goal: Collapsed icon + expanded panel.
-Exit Criteria: Visible toggle.
-**Status:** Complete - Full DOM rendering with DOMRenderer class. Styled collapsed icon (60px circular button) and expanded panel (380x600px). CSS-in-JS with state classes, position management, accessibility (ARIA labels, keyboard nav). Includes header with title/controls, message area, thinking indicator, and input field. 32 DOM tests pass.
+### API-1.3 – Implement ResponseGenerator service
 
-### W-2.2 – Visibility state implementation ✅
+Goal: Service to generate simulated dental compliance responses.
+Exit Criteria: Service generates responses with markdown, follow-ups, footnotes.
+**Status:** Not Started
 
-Goal: show/hide/expand/collapse.
-Exit Criteria: Covered by unit tests.
-**Status:** Complete - Full visibility state machine with show/hide/expand/collapse methods. State transitions properly managed with DOM updates via DOMRenderer. Includes 6 comprehensive unit tests covering all state transitions and edge cases. Integrated with Shadow DOM for complete CSS isolation.
+**Tasks:**
+- Create `IResponseGenerator` interface
+- Create `ResponseGenerator` service class
+- Implement `GenerateResponse()` method with random UK dental compliance content
+- Implement `GenerateFollowUpQuestions()` (2-4 questions per response)
+- Implement `GenerateFootnotes()` (1-5 footnotes with realistic document names and GUIDs)
+- Implement `FormatWithMarkdown()` for response formatting
+- Create list of 20+ UK dental compliance topics (CQC, HTM 01-05, NHS, GDPR, etc.)
+- Register service as Singleton in Program.cs
+- Verify: Service generates varied, realistic responses
 
-## EPIC 3: Widget API & Events
+### API-1.4 – Implement ChatController
 
-### W-3.1 – TS interfaces for config & API ✅
+Goal: REST endpoint for receiving chat requests and returning responses.
+Exit Criteria: POST /api/chat returns properly formatted responses, validates input.
+**Status:** Not Started
 
-Goal: Strong typing + .d.ts generation.
-**Status:** Complete - Full TypeScript type definitions including ChatWidgetConfig, ChatWidgetAPI, ChatMessage, and VisibilityState interfaces with JSDoc comments. Build generates dist/chat-widget.d.ts with all exported types via vite-plugin-dts. Package.json configured with types entry point. All interfaces fully documented with parameter and return type information.
+**Tasks:**
+- Create `ChatController.cs` with POST /api/chat endpoint
+- Inject IResponseGenerator via constructor
+- Implement request validation (ModelState)
+- Log TenantId for each request
+- Call ResponseGenerator service
+- Return ChatResponse with 200 OK
+- Handle validation errors (400 Bad Request)
+- Handle service errors (500 Internal Server Error)
+- Add XML documentation for Swagger
+- Verify: Endpoint works via Swagger UI, validation works
 
-### W-3.2 – init() and onUserMessage ✅
+### API-1.5 – Add health check endpoint
 
-Goal: Proper initialization & event firing.
-**Status:** Complete - init() method fully implemented and tested with 3 comprehensive tests covering default config, custom config merging, and persistence loading. onUserMessage callback properly configured and integrated into DOM event handling. Event system binds callbacks during initialization and fires them appropriately on user interactions. Configuration properly merged using spread operator to preserve all callbacks.
+Goal: Health check for monitoring and container orchestration.
+Exit Criteria: GET /health returns 200 with status JSON.
+**Status:** Not Started
 
-### W-4.1 – receiveMessage / receiveMessages ✅
+**Tasks:**
+- Create `HealthController.cs`
+- Implement GET /health endpoint
+- Return JSON: `{ "status": "healthy", "timestamp": "ISO8601" }`
+- Add to Swagger documentation
+- Verify: Returns 200 OK with valid JSON
 
-Goal: Backend message injection.
-**Status:** Complete - receiveMessage() and receiveMessages() methods fully implemented with proper message object creation (id, content, sender, timestamp). Messages automatically persisted to localStorage when persistence is enabled. Comprehensive test coverage includes single message receipt, multiple message receipt, unique ID generation, and persistence behavior. receiveMessages() efficiently delegates to receiveMessage() for batch processing.
+### API-1.6 – Configure CORS and logging
 
-## EPIC 4: Thinking, Fullscreen, Positioning, Persistence
+Goal: Enable CORS for Django backend, set up structured logging.
+Exit Criteria: CORS allows Django requests, logging works for all requests.
+**Status:** Not Started
 
-### W-5.1 – Thinking indicator ✅
+**Tasks:**
+- Install Serilog NuGet packages
+- Configure CORS to allow `http://localhost:8001`
+- Set up Serilog with console sink
+- Add request/response logging middleware
+- Add TenantId to log context
+- Configure appsettings.json for logging levels
+- Verify: Django can call API, logs show request details
 
-Goal: Manual + automatic thinking state.
-**Status:** Complete - setThinking() method implemented with state management and DOM integration via DOMRenderer. 2 comprehensive tests cover enabling and disabling thinking state. Includes getThinking() accessor for state verification.
+### API-1.7 – Create Dockerfile for .NET API
 
-### W-6.1 – setPosition + offsets ✅
+Goal: Containerize .NET API for Docker Compose deployment.
+Exit Criteria: Docker image builds and runs, API accessible on port 8003.
+**Status:** Not Started
 
-Goal: Dynamic positioning.
-**Status:** Complete - setPosition() method supports all 4 corner positions (bottom-right, bottom-left, top-right, top-left). Properly updates widget config and triggers DOM re-rendering via DOMRenderer. Tested in configuration test suite.
+**Tasks:**
+- Create multi-stage Dockerfile (build + runtime)
+- Use `mcr.microsoft.com/dotnet/sdk:8.0` for build
+- Use `mcr.microsoft.com/dotnet/aspnet:8.0` for runtime
+- Copy and publish application
+- Expose port 8003
+- Add health check to Docker
+- Create .dockerignore
+- Verify: `docker build` succeeds, container runs correctly
 
-### W-6.2 – Fullscreen mode ✅
+### API-1.8 – Unit tests for ResponseGenerator
 
-Goal: enter/exit/toggle + tests.
-**Status:** Complete - Full fullscreen API with enterFullscreen(), exitFullscreen(), and toggleFullscreen() methods. Comprehensive test suite (3 tests) covers entering from any state, exiting to expanded state, and toggling between modes. Fires onFullscreenChange callback with appropriate boolean parameter.
+Goal: Test response generation logic.
+Exit Criteria: Tests pass for all ResponseGenerator methods.
+**Status:** Not Started
 
-### W-7.1 – Conversation persistence ✅
+**Tasks:**
+- Create test project: `dotnet new xunit -n iComplyAPI.Tests`
+- Add project reference to iComplyAPI
+- Test `GenerateResponse()` returns valid response
+- Test follow-up questions generation (2-4 questions)
+- Test footnotes generation (1-5 footnotes with valid GUIDs)
+- Test markdown formatting
+- Test randomization (different topics)
+- Verify: `dotnet test` passes all tests
 
-Goal: localStorage, disable option, clear.
-**Status:** Complete - Full localStorage integration with enablePersistence config flag. Messages automatically persisted on receipt and loaded on initialization. clearConversation() method clears both in-memory and persisted messages. Comprehensive test coverage (5 tests) includes persistence enable/disable, clear persisted messages, and error handling with onError callback. Uses 'chat-widget-messages' storage key.
+## EPIC 2: Django 5.1.5 Backend Middleware
 
-## EPIC 5: Documentation
+### DJANGO-2.1 – Initialize Django project
 
-### W-8.1 – Primary widget documentation ✅
+Goal: Create Django 5.1.5 project with Django REST Framework.
+Exit Criteria: Django project runs on port 8001, admin available.
+**Status:** Not Started
 
-Goal: Complete docs under /docs.
-**Status:** Complete - Comprehensive README.md documentation covering all features, API reference, development setup, Docker deployment, CSS isolation details, and architecture. Documentation includes code examples for initialization, all public methods, configuration options, and event callbacks. TypeScript definitions auto-generated and documented.
+**Tasks:**
+- Create virtual environment: `python -m venv venv`
+- Install Django 5.1.5: `pip install django==5.1.5`
+- Install Django REST Framework: `pip install djangorestframework`
+- Install dependencies: `requests`, `django-cors-headers`, `gunicorn`
+- Create project: `django-admin startproject icomply_backend`
+- Create app: `python manage.py startapp chat`
+- Configure INSTALLED_APPS in settings.py
+- Create requirements.txt
+- Create README.md
+- Verify: `python manage.py runserver 8001` works
 
-## EPIC 6: Sample React App
+### DJANGO-2.2 – Configure CORS and settings
 
-### R-1.1 – Create React app ✅
+Goal: Enable CORS for frontend, configure Django settings.
+Exit Criteria: Frontend can make requests to Django API.
+**Status:** Not Started
 
-Goal: Basic TS/React app setup.
-**Status:** Complete - React 18 + TypeScript sample application created with Vite build tool. Project includes ESLint, Prettier, proper TypeScript configuration, and basic app structure. Build successful (143.18 kB bundle, 45.99 kB gzipped). All lint and format checks passing. Ready for widget integration.
+**Tasks:**
+- Add `corsheaders` to INSTALLED_APPS
+- Add CORS middleware to MIDDLEWARE
+- Set CORS_ALLOWED_ORIGINS: `["http://localhost:8082"]`
+- Configure ALLOWED_HOSTS for Docker networking
+- Set DEBUG = False for production
+- Configure static files handling
+- Verify: CORS headers present in responses
 
-### R-1.2 – Load script + initialize widget ✅
+### DJANGO-2.3 – Create serializers
 
-Goal: Script tag + safe init.
-**Status:** Complete - Widget script loaded via script tag in index.html. TypeScript declarations created for full type safety (chat-widget.d.ts). Widget initialization implemented in React useEffect hook with proper error handling and status display. Safe initialization with timeout to ensure script loads before init. Build successful with all lint/format checks passing.
+Goal: Define DRF serializers for request/response validation.
+Exit Criteria: Serializers validate input and serialize responses.
+**Status:** Not Started
 
-### R-2.1 – React control panel ✅
+**Tasks:**
+- Create `chat/serializers.py`
+- Create `ChatRequestSerializer` with message field (max_length=2000)
+- Create `FootnoteSerializer` with documentName and documentId fields
+- Create `ChatResponseSerializer` with response, followUpQuestions, footnotes
+- Add field validation
+- Verify: Serializers validate correctly
 
-Goal: Use full widget API.
-**Status:** Complete - Comprehensive ControlPanel component with buttons for all widget API methods. Organized into sections: Visibility (show/hide/expand/collapse), Fullscreen (enter/exit/toggle), Thinking (enable/disable), Messages (send single/multiple, clear), Configuration (change title, set position). Fully typed with TypeScript. Build successful with all lint/format checks passing.
+### DJANGO-2.4 – Implement .NET API client service
 
-### R-2.2 – Mock backend + event log ✅
+Goal: HTTP client for calling .NET API with requests library.
+Exit Criteria: Service forwards requests to .NET API and returns responses.
+**Status:** Not Started
 
-Goal: Demo complete lifecycle.
-**Status:** Complete - EventLog component displays real-time widget events (user messages, bot responses, widget events) with timestamps and type-specific styling. MockBackend component simulates bot responses with random messages, typing indicators, and multi-message sequences. Full integration in App with comprehensive event logging for all widget callbacks. Demonstrates complete lifecycle: user message → event log → mock backend → bot response → widget display. Build successful (149.17 kB bundle, 47.81 kB gzipped). All checks passing. README.md created with full documentation.
+**Tasks:**
+- Create `chat/services.py`
+- Create `DotNetAPIClient` class
+- Configure .NET API base URL: `http://localhost:8003`
+- Implement `send_message(message, tenant_id)` method
+- Add hardcoded TenantId: `"tenant-demo-001"`
+- Use requests.post() with 30-second timeout
+- Handle connection errors, timeouts, HTTP errors
+- Log requests and responses
+- Verify: Successfully calls .NET API
 
-## EPIC 7: Hygiene & CI
+### DJANGO-2.5 – Create chat API view
 
-### H-1.1 – Combined scripts & CI setup ✅
+Goal: POST endpoint that proxies messages to .NET API.
+Exit Criteria: Endpoint receives messages, adds TenantId, returns .NET response.
+**Status:** Not Started
 
-Goal: Unified build/test/lint pipeline.
-Exit Criteria: Single command runs all checks.
-**Status:** Complete - Root package.json created with unified scripts for build, test, lint, format, and format:check. All scripts delegate to widget and sample-app subdirectories. CI script (npm run ci) runs complete pipeline: lint → format:check → test → build. GitHub Actions CI pipeline configured (.github/workflows/ci.yml) with matrix testing on Node.js 18.x and 20.x. Pipeline runs on pushes to main/develop/feature branches and pull requests. All quality checks passing. Root README.md created with comprehensive documentation of unified scripts, CI pipeline, project structure, and contributing workflow.
+**Tasks:**
+- Create `chat/views.py`
+- Create `ChatAPIView` using DRF APIView
+- Implement POST method for /api/chat/message
+- Validate request with ChatRequestSerializer
+- Extract message from request
+- Call DotNetAPIClient with hardcoded TenantId
+- Return response with ChatResponseSerializer
+- Handle 400 validation errors
+- Handle 500 .NET API errors
+- Handle 504 timeout errors
+- Add logging for each request
+- Verify: Postman/curl tests work
+
+### DJANGO-2.6 – Configure URLs and routing
+
+Goal: Wire up chat endpoint to URLs.
+Exit Criteria: POST /api/chat/message routes to ChatAPIView.
+**Status:** Not Started
+
+**Tasks:**
+- Create `chat/urls.py` with chat endpoint
+- Include chat URLs in main `icomply_backend/urls.py`
+- Add health check endpoint: GET /health
+- Configure URL namespacing
+- Verify: URLs resolve correctly
+
+### DJANGO-2.7 – Create Dockerfile for Django
+
+Goal: Containerize Django middleware for Docker Compose.
+Exit Criteria: Docker image builds and runs, API accessible on port 8001.
+**Status:** Not Started
+
+**Tasks:**
+- Create multi-stage Dockerfile
+- Use `python:3.11-slim` as base
+- Install dependencies from requirements.txt
+- Copy Django project files
+- Run collectstatic
+- Use Gunicorn as WSGI server
+- Expose port 8001
+- Add health check to Docker
+- Create .dockerignore
+- Verify: `docker build` succeeds, container runs
+
+### DJANGO-2.8 – Add logging and error handling
+
+Goal: Comprehensive logging and error handling middleware.
+Exit Criteria: All requests logged, errors handled gracefully.
+**Status:** Not Started
+
+**Tasks:**
+- Configure Django logging in settings.py
+- Add request/response logging
+- Add TenantId to log context
+- Create custom exception handler for DRF
+- Log .NET API call failures
+- Add structured logging format
+- Verify: Logs show request flow and errors
+
+### DJANGO-2.9 – Unit and integration tests
+
+Goal: Test Django views and .NET API client.
+Exit Criteria: Tests pass for serializers, views, API client.
+**Status:** Not Started
+
+**Tasks:**
+- Create `chat/tests.py`
+- Test ChatRequestSerializer validation
+- Test ChatResponseSerializer
+- Mock .NET API client in view tests
+- Test POST /api/chat/message with valid request
+- Test validation errors (missing message, too long)
+- Test .NET API error handling
+- Test timeout handling
+- Use Django TestCase and DRF APITestCase
+- Verify: `python manage.py test` passes
+
+## EPIC 3: React 0.14.9 Frontend
+
+### FRONTEND-3.1 – Initialize React 0.14.9 project
+
+Goal: Create React 0.14.9 app with Webpack and TypeScript.
+Exit Criteria: Project builds and runs on port 8082.
+**Status:** Not Started
+
+**Tasks:**
+- Create project directory: `iComplyPOC/frontend`
+- Initialize npm: `npm init -y`
+- Install React 0.14.9 and React-DOM 0.14.9
+- Install TypeScript and Webpack
+- Install Babel with JSX and ES6 presets
+- Install webpack-dev-server
+- Create `src/` directory structure
+- Create `webpack.config.js` with dev and prod configs
+- Create `tsconfig.json` for TypeScript
+- Add npm scripts: dev, build, lint
+- Create README.md
+- Verify: `npm run dev` starts dev server on port 8082
+
+### FRONTEND-3.2 – Create HTML template and entry point
+
+Goal: Basic HTML page and React entry point.
+Exit Criteria: React app renders to DOM, widget script tag loaded.
+**Status:** Not Started
+
+**Tasks:**
+- Create `src/index.html` with basic structure
+- Add widget script tag: `<script src="http://localhost:8080/chat-widget.js"></script>`
+- Add div with id="root"
+- Create `src/index.tsx` as entry point
+- Import React and ReactDOM 0.14.9 syntax
+- Render App component to #root
+- Verify: HTML loads, React renders
+
+### FRONTEND-3.3 – Create widget type definitions
+
+Goal: TypeScript definitions for chat widget API.
+Exit Criteria: Widget API fully typed, no TypeScript errors.
+**Status:** Not Started
+
+**Tasks:**
+- Create `src/chat-widget.d.ts`
+- Define ChatWidgetConfig interface
+- Define ChatWidgetAPI interface with all methods
+- Define callback types (onUserMessage, onError, etc.)
+- Extend Window interface with ChatWidget property
+- Verify: TypeScript recognizes window.ChatWidget
+
+### FRONTEND-3.4 – Create API client for Django
+
+Goal: HTTP client for calling Django backend.
+Exit Criteria: Client sends messages to Django, handles responses.
+**Status:** Not Started
+
+**Tasks:**
+- Create `src/api.ts`
+- Define Django API base URL: `http://localhost:8001`
+- Create `sendMessage(message: string)` function
+- Use fetch API for POST requests
+- Return Promise<ChatResponse>
+- Handle network errors
+- Handle HTTP errors (4xx, 5xx)
+- Add timeout handling
+- Verify: API calls work in development
+
+### FRONTEND-3.5 – Create main App component
+
+Goal: Minimal UI with widget integration.
+Exit Criteria: App renders, widget initializes, handles messages.
+**Status:** Not Started
+
+**Tasks:**
+- Create `src/App.tsx` using React 0.14.9 syntax
+- Create simple header: "iComply Dental Compliance Assistant"
+- Add minimal CSS for layout
+- Initialize widget in componentDidMount
+- Configure widget: title="iComply Assistant", position="bottom-right", persistence enabled
+- Implement onUserMessage handler
+- Show thinking indicator when sending message
+- Call Django API when message received
+- Use receiveMessage() to display response
+- Implement onError handler
+- Add error state for display
+- Verify: Widget appears, messages flow through system
+
+### FRONTEND-3.6 – Implement message flow logic
+
+Goal: Complete request/response cycle with thinking indicator.
+Exit Criteria: Messages sent to backend, responses displayed, thinking indicator works.
+**Status:** Not Started
+
+**Tasks:**
+- Capture user message from widget onUserMessage event
+- Set widget thinking state: `widget.setThinking(true)`
+- Call sendMessage() API function
+- Wait for response
+- Parse response with markdown, follow-ups, footnotes
+- Format response text (handle markdown if needed)
+- Call widget.receiveMessage() with bot response
+- Set widget thinking state: `widget.setThinking(false)`
+- Handle errors: show in widget or console
+- Verify: Full message cycle works end-to-end
+
+### FRONTEND-3.7 – Create Dockerfile for frontend
+
+Goal: Containerize React app with NGINX.
+Exit Criteria: Docker image builds, NGINX serves app on port 8082.
+**Status:** Not Started
+
+**Tasks:**
+- Create multi-stage Dockerfile (build + serve)
+- Use `node:18` for build stage
+- Build production bundle with Webpack
+- Use `nginx:alpine` for runtime
+- Copy build artifacts to NGINX html directory
+- Create nginx.conf with SPA routing
+- Expose port 8082
+- Add health check
+- Create .dockerignore
+- Verify: `docker build` succeeds, NGINX serves app
+
+### FRONTEND-3.8 – Add error handling and edge cases
+
+Goal: Robust error handling for all failure scenarios.
+Exit Criteria: Errors displayed to user, app doesn't crash.
+**Status:** Not Started
+
+**Tasks:**
+- Handle widget initialization failures
+- Handle Django API network failures
+- Handle Django API timeout (show timeout message)
+- Handle invalid responses from backend
+- Display error messages in widget using receiveMessage
+- Log errors to console for debugging
+- Ensure thinking indicator turns off on errors
+- Add retry logic for transient failures (optional)
+- Verify: All error scenarios handled gracefully
+
+### FRONTEND-3.9 – Basic styling and layout
+
+Goal: Clean, minimal, professional appearance.
+Exit Criteria: Page looks presentable, widget integrates visually.
+**Status:** Not Started
+
+**Tasks:**
+- Create `src/App.css` with minimal styles
+- Style header with centered title, subtle background
+- Use neutral color scheme (white/light gray background)
+- Ensure page doesn't interfere with widget
+- Add responsive layout (works on different screen sizes)
+- Test widget positioning doesn't conflict with page content
+- Verify: Clean, professional appearance
+
+## EPIC 4: Docker Compose Integration
+
+### DOCKER-4.1 – Update docker-compose.yml
+
+Goal: Add all three new services to existing docker-compose.
+Exit Criteria: All services start together, networking configured.
+**Status:** Not Started
+
+**Tasks:**
+- Add `dotnet-api` service to docker-compose.yml
+  - Build from `iComplyPOC/dotnet-api/Dockerfile`
+  - Expose port 8003:8003
+  - Add health check
+- Add `django-backend` service
+  - Build from `iComplyPOC/django-backend/Dockerfile`
+  - Expose port 8001:8001
+  - Depends on dotnet-api
+  - Add health check
+- Add `icomply-frontend` service
+  - Build from `iComplyPOC/frontend/Dockerfile`
+  - Expose port 8082:8082
+  - Depends on django-backend
+  - Add health check
+- Keep existing widget-cdn and sample-app services
+- Configure Docker network for inter-service communication
+- Verify: `docker-compose up -d --build` starts all services
+
+### DOCKER-4.2 – Configure service networking
+
+Goal: Services can communicate via Docker network.
+Exit Criteria: Frontend → Django → .NET API communication works in Docker.
+**Status:** Not Started
+
+**Tasks:**
+- Update Django API URL to use Docker service name: `http://dotnet-api:8003`
+- Update Frontend Django URL to use service name: `http://django-backend:8001`
+- Keep widget CDN URL as `http://localhost:8080` (accessed from browser)
+- Add environment variables for API URLs
+- Test DNS resolution between containers
+- Verify: End-to-end flow works in Docker
+
+### DOCKER-4.3 – Add health checks to all services
+
+Goal: Reliable container startup and orchestration.
+Exit Criteria: Docker health checks pass for all services.
+**Status:** Not Started
+
+**Tasks:**
+- Add health check to dotnet-api service (GET /health)
+- Add health check to django-backend service (GET /health)
+- Add health check to icomply-frontend service (NGINX status)
+- Configure health check intervals and timeouts
+- Use `depends_on` with health checks for startup ordering
+- Verify: `docker-compose ps` shows all services healthy
+
+### DOCKER-4.4 – Update documentation
+
+Goal: README with instructions for running entire system.
+Exit Criteria: New developers can start system from README.
+**Status:** Not Started
+
+**Tasks:**
+- Update main README.md with iComply POC section
+- Document prerequisites (.NET 8, Python 3.11, Node.js, Docker)
+- Document how to run: `docker-compose up -d --build`
+- Document service URLs (frontend: 8082, Django: 8001, .NET: 8003, widget: 8080)
+- Document how to view logs for each service
+- Document how to run tests locally
+- Add troubleshooting section
+- Verify: Instructions are clear and complete
+
+## EPIC 5: Testing & Validation
+
+### TEST-5.1 – End-to-end manual testing
+
+Goal: Verify complete system works in Docker.
+Exit Criteria: Full message flow tested, all features work.
+**Status:** Not Started
+
+**Tasks:**
+- Start all services with docker-compose
+- Open frontend at http://localhost:8082
+- Verify widget loads and initializes
+- Send test message: "What are CQC standards?"
+- Verify thinking indicator appears
+- Verify response appears with markdown formatting
+- Verify follow-up questions appear
+- Verify footnotes appear with document names and GUIDs
+- Test multiple messages in sequence
+- Test error scenarios (stop .NET API, test error handling)
+- Verify logs in all three services
+- Document test results
+
+### TEST-5.2 – Cross-browser testing
+
+Goal: Ensure React 0.14.9 and widget work in target browsers.
+Exit Criteria: Works in Chrome, Firefox, Safari, Edge (if needed for existing app).
+**Status:** Not Started
+
+**Tasks:**
+- Test frontend in Chrome
+- Test frontend in Firefox
+- Test frontend in Safari (if Mac available)
+- Test frontend in Edge
+- Verify widget rendering in all browsers
+- Verify API calls work in all browsers
+- Document any browser-specific issues
+- Fix critical compatibility issues
+
+### TEST-5.3 – Performance testing
+
+Goal: Verify response times are acceptable.
+Exit Criteria: Responses arrive within 2-3 seconds under normal load.
+**Status:** Not Started
+
+**Tasks:**
+- Measure end-to-end response time (frontend → Django → .NET → back)
+- Test with multiple concurrent requests
+- Monitor Docker container resource usage
+- Identify any bottlenecks
+- Document performance metrics
+- Optimize if necessary (caching, connection pooling)
+
+### TEST-5.4 – Security review
+
+Goal: Basic security check before production planning.
+Exit Criteria: No critical security issues identified.
+**Status:** Not Started
+
+**Tasks:**
+- Review CORS configuration
+- Review input validation in all layers
+- Check for SQL injection vulnerabilities (Django ORM should prevent)
+- Check for XSS vulnerabilities
+- Verify TenantId handling for future auth integration
+- Review error messages (don't leak sensitive info)
+- Document security considerations for production
+- Create checklist for future auth implementation
+
+## EPIC 6: Future-Proofing for Azure Integration
+
+### FUTURE-6.1 – Document Azure integration plan
+
+Goal: Clear plan for Azure Search and OpenAI integration.
+Exit Criteria: Document explains how to replace mock responses.
+**Status:** Not Started
+
+**Tasks:**
+- Create AZURE_INTEGRATION.md
+- Document Azure Cognitive Search integration plan
+  - How to use TenantId for index filtering
+  - How to structure search queries
+  - How to extract document citations
+- Document Azure OpenAI integration plan
+  - How to use search results as context
+  - How to generate responses with citations
+  - How to maintain footnote format
+- Document authentication strategy
+  - JWT token extraction in Django
+  - TenantId extraction from claims
+  - Token validation
+- Document configuration management (environment variables, Azure Key Vault)
+- Verify: Document is clear and actionable
+
+### FUTURE-6.2 – Add configuration placeholders
+
+Goal: Config structure ready for Azure services.
+Exit Criteria: Config files have placeholders for Azure settings.
+**Status:** Not Started
+
+**Tasks:**
+- Add Azure Search config placeholders to .NET appsettings.json
+  - SearchServiceName
+  - SearchIndexName
+  - SearchApiKey (use KeyVault reference)
+- Add Azure OpenAI config placeholders
+  - OpenAIEndpoint
+  - OpenAIApiKey (use KeyVault reference)
+  - DeploymentName
+- Add JWT config placeholders to Django settings
+  - JWT_SECRET (environment variable)
+  - JWT_ALGORITHM
+  - TOKEN_ISSUER
+- Add comments explaining each config value
+- Verify: Config structure is clear
+
+### FUTURE-6.3 – Create interface for response generation
+
+Goal: Easy swap from mock to real responses.
+Exit Criteria: ResponseGenerator interface allows implementation swap.
+**Status:** Not Started
+
+**Tasks:**
+- Review IResponseGenerator interface in .NET API
+- Ensure interface supports async operations
+- Create mock implementation: MockResponseGenerator
+- Prepare for real implementation: AzureResponseGenerator
+- Ensure constructor injection allows easy swap in Program.cs
+- Document how to switch implementations
+- Verify: Interface design supports future needs
