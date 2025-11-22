@@ -72,14 +72,14 @@ Exit Criteria: POST /api/chat returns properly formatted responses, validates in
 
 Goal: Health check for monitoring and container orchestration.
 Exit Criteria: GET /health returns 200 with status JSON.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Create `HealthController.cs`
-- Implement GET /health endpoint
-- Return JSON: `{ "status": "healthy", "timestamp": "ISO8601" }`
-- Add to Swagger documentation
-- Verify: Returns 200 OK with valid JSON
+- Create `HealthController.cs` ✅
+- Implement GET /health endpoint ✅
+- Return JSON: `{ "status": "healthy", "timestamp": "ISO8601" }` ✅
+- Add to Swagger documentation ✅
+- Verify: Returns 200 OK with valid JSON ✅
 
 ### API-1.6 – Configure CORS and logging
 
