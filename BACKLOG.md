@@ -85,16 +85,16 @@ Exit Criteria: GET /health returns 200 with status JSON.
 
 Goal: Enable CORS for Django backend, set up structured logging.
 Exit Criteria: CORS allows Django requests, logging works for all requests.
-**Status:** Not Started
+**Status:** ✅ Complete (2025-11-22)
 
 **Tasks:**
-- Install Serilog NuGet packages
-- Configure CORS to allow `http://localhost:8001`
-- Set up Serilog with console sink
-- Add request/response logging middleware
-- Add TenantId to log context
-- Configure appsettings.json for logging levels
-- Verify: Django can call API, logs show request details
+- Install Serilog NuGet packages ✅
+- Configure CORS to allow `http://localhost:8001` ✅
+- Set up Serilog with console sink ✅
+- Add request/response logging middleware ✅
+- Add TenantId to log context ✅
+- Configure appsettings.json for logging levels ✅
+- Verify: Django can call API, logs show request details ✅
 
 ### API-1.7 – Create Dockerfile for .NET API
 
