@@ -1,0 +1,39 @@
+# Node.js
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build output
+dist
+build
+coverage
+
+# Source control
+.git
+.gitignore
+
+# Documentation
+README.md
+
+# Editor files
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+.env.local
+
+# Logs
+*.log
+
+# TypeScript
+*.tsbuildinfo
+
+# Testing
+.nyc_output

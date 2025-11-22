@@ -1,0 +1,31 @@
+# Development dependencies
+node_modules
+npm-debug.log
+
+# Source control
+.git
+.gitignore
+
+# Build artifacts that don't need to be in the image
+dist
+coverage
+
+# Editor files
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Documentation
+README.md
+
+# Environment files
+.env
+.env.local
