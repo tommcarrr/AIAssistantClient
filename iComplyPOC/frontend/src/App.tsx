@@ -14,8 +14,8 @@ const App = React.createClass<Record<string, never>, AppState>({
   },
 
   componentDidMount() {
-    // Check if chat widget is loaded
-    if (typeof window !== 'undefined' && (window as Window & { ChatWidget?: unknown }).ChatWidget) {
+    // Check if chat widget is loaded using proper type definition
+    if (typeof window !== 'undefined' && window.ChatWidget) {
       this.setState({ widgetLoaded: true });
       console.log('Chat widget loaded successfully');
     } else {
