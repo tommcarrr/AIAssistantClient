@@ -78,6 +78,18 @@ npm run type-check
 ## API Integration
 The frontend communicates with the Django backend at `http://localhost:8001/api/chatbot/` which proxies requests to the .NET ChatBotAPI.
 
+## Error Handling
+The application includes comprehensive error handling:
+- **Widget initialization failures**: Retries loading after 1 second if widget CDN is slow
+- **Network errors**: Displays user-friendly messages when backend is unreachable
+- **Timeout errors**: 30-second timeout with clear timeout message to user
+- **Invalid responses**: Validates response structure from backend
+- **HTTP errors**: Handles 4xx and 5xx errors with appropriate messages
+- **Thinking indicator**: Always cleared on errors to prevent UI lockup
+- **Widget errors**: Captured via onError callback and displayed to user
+
+All errors are logged to console for debugging and displayed in the UI status panel.
+
 ## Project Structure
 ```
 frontend/

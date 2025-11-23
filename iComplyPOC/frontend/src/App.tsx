@@ -30,6 +30,11 @@ const App = React.createClass<Record<string, never>, AppState>({
 
       // Initialize widget with configuration
       try {
+        // Verify widget has required methods
+        if (typeof window.ChatWidget.init !== 'function') {
+          throw new Error('ChatWidget.init is not a function');
+        }
+
         window.ChatWidget.init({
           tenantId: 'demo-tenant',
           apiEndpoint: 'http://localhost:8001/api/chatbot/',
@@ -43,22 +48,49 @@ const App = React.createClass<Record<string, never>, AppState>({
 
         this.setState({ widgetInitialized: true });
         console.log('Widget initialized with configuration');
+
+        // Verify widget initialized correctly
+        if (window.ChatWidget.isOpen && typeof window.ChatWidget.isOpen !== 'function') {
+          console.warn('Widget may not have initialized correctly - missing expected methods');
+        }
       } catch (err) {
         console.error('Failed to initialize widget:', err);
+        const errorMessage =
+          err instanceof Error
+            ? `Failed to initialize chat widget: ${err.message}`
+            : 'Failed to initialize chat widget due to unknown error';
         this.setState({
-          error: 'Failed to initialize chat widget',
+          error: errorMessage,
         });
       }
     } else {
       console.warn('Chat widget not loaded yet');
-      this.setState({
-        error: 'Chat widget failed to load from http://localhost:8080',
-      });
+      // Retry loading after a short delay
+      setTimeout(() => {
+        if (typeof window !== 'undefined' && window.ChatWidget) {
+          console.log('Widget loaded on retry');
+          // Retry initialization
+          if (this.componentDidMount) {
+            this.componentDidMount();
+          }
+        } else {
+          this.setState({
+            error:
+              'Chat widget failed to load from http://localhost:8080. Please ensure the widget CDN is running.',
+          });
+        }
+      }, 1000);
     }
   },
 
   handleUserMessage(message: string) {
     console.log('User message received:', message);
+
+    // Validate message
+    if (!message || !message.trim()) {
+      console.warn('Empty message received, ignoring');
+      return;
+    }
 
     // Set thinking state in local state and widget
     this.setState({
@@ -69,7 +101,11 @@ const App = React.createClass<Record<string, never>, AppState>({
 
     // Set widget thinking indicator
     if (window.ChatWidget && window.ChatWidget.setThinking) {
-      window.ChatWidget.setThinking(true);
+      try {
+        window.ChatWidget.setThinking(true);
+      } catch (err) {
+        console.error('Failed to set widget thinking state:', err);
+      }
     }
 
     // Send message to Django backend
@@ -77,28 +113,57 @@ const App = React.createClass<Record<string, never>, AppState>({
       .then((response) => {
         console.log('Response received:', response);
 
+        // Validate response structure
+        if (!response || typeof response.response !== 'string') {
+          throw new Error('Invalid response format from backend');
+        }
+
         this.setState({
           isThinking: false,
           lastResponse: response.response,
         });
 
         // Clear widget thinking indicator
-        if (window.ChatWidget && window.ChatWidget.setThinking) {
-          window.ChatWidget.setThinking(false);
-        }
+        this.clearThinkingState();
 
         // Send response back to widget if it's available
         if (window.ChatWidget && window.ChatWidget.sendMessage) {
-          window.ChatWidget.sendMessage(response.response);
+          try {
+            window.ChatWidget.sendMessage(response.response);
+          } catch (err) {
+            console.error('Failed to send message to widget:', err);
+            this.setState({
+              error: 'Failed to display response in widget',
+            });
+          }
         }
       })
-      .catch((err: ChatApiError) => {
+      .catch((err: Error | ChatApiError) => {
         console.error('API error:', err);
 
-        const errorMessage =
-          err.status === 0
-            ? 'Cannot reach server. Please ensure Django backend is running on port 8001.'
-            : `Error ${err.status}: ${err.message}`;
+        let errorMessage = 'An unexpected error occurred. Please try again.';
+        let userMessage = 'Sorry, I encountered an error. Please try again later.';
+
+        if (err instanceof ChatApiError) {
+          if (err.status === 0) {
+            errorMessage = 'Cannot reach Django backend. Please ensure it is running on port 8001.';
+            userMessage =
+              'Unable to connect to the server. Please check your connection and try again.';
+          } else if (err.status === 408) {
+            errorMessage = 'Request timeout - server took too long to respond.';
+            userMessage = 'The request timed out. Please try again with a shorter message.';
+          } else if (err.status >= 500) {
+            errorMessage = `Server error (${err.status}): ${err.message}`;
+            userMessage = 'The server encountered an error. Please try again later.';
+          } else if (err.status >= 400) {
+            errorMessage = `Client error (${err.status}): ${err.message}`;
+            userMessage = 'There was a problem with your request. Please try again.';
+          } else {
+            errorMessage = `Error ${err.status}: ${err.message}`;
+          }
+        } else if (err instanceof Error) {
+          errorMessage = `Error: ${err.message}`;
+        }
 
         this.setState({
           isThinking: false,
@@ -106,23 +171,43 @@ const App = React.createClass<Record<string, never>, AppState>({
         });
 
         // Clear widget thinking indicator
-        if (window.ChatWidget && window.ChatWidget.setThinking) {
-          window.ChatWidget.setThinking(false);
-        }
+        this.clearThinkingState();
 
         // Send error message to widget
         if (window.ChatWidget && window.ChatWidget.sendMessage) {
-          window.ChatWidget.sendMessage('Sorry, I encountered an error. Please try again later.');
+          try {
+            window.ChatWidget.sendMessage(userMessage);
+          } catch (widgetErr) {
+            console.error('Failed to send error message to widget:', widgetErr);
+          }
         }
       });
   },
 
+  /**
+   * Clear thinking state in widget
+   */
+  clearThinkingState() {
+    if (window.ChatWidget && window.ChatWidget.setThinking) {
+      try {
+        window.ChatWidget.setThinking(false);
+      } catch (err) {
+        console.error('Failed to clear widget thinking state:', err);
+      }
+    }
+  },
+
   handleError(error: Error) {
     console.error('Widget error:', error);
+    const errorMessage = error.message
+      ? `Widget error: ${error.message}`
+      : 'An error occurred in the chat widget';
     this.setState({
-      error: `Widget error: ${error.message}`,
+      error: errorMessage,
       isThinking: false,
     });
+    // Ensure thinking indicator is cleared
+    this.clearThinkingState();
   },
 
   render() {

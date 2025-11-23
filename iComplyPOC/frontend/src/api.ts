@@ -113,8 +113,9 @@ export async function sendMessage(message: string, tenantId: string): Promise<Ch
         if (errorData.error) {
           errorMessage = errorData.error;
         }
-      } catch {
+      } catch (parseError) {
         // If error response is not JSON, use status text
+        console.warn('Failed to parse error response as JSON:', parseError);
       }
 
       throw new ChatApiError(errorMessage, response.status, errorDetails);
@@ -122,6 +123,16 @@ export async function sendMessage(message: string, tenantId: string): Promise<Ch
 
     // Parse successful response
     const data: ChatResponse = await response.json();
+
+    // Validate response structure
+    if (!data || typeof data !== 'object') {
+      throw new ChatApiError('Invalid response format from server', 500);
+    }
+
+    if (!data.response || typeof data.response !== 'string') {
+      throw new ChatApiError('Missing or invalid response field in server response', 500);
+    }
+
     return data;
   } catch (error) {
     clearTimeout(timeoutId);
