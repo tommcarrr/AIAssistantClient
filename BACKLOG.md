@@ -336,15 +336,15 @@ Exit Criteria: React app renders to DOM, widget script tag loaded.
 
 Goal: TypeScript definitions for chat widget API.
 Exit Criteria: Widget API fully typed, no TypeScript errors.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Create `src/chat-widget.d.ts`
-- Define ChatWidgetConfig interface
-- Define ChatWidgetAPI interface with all methods
-- Define callback types (onUserMessage, onError, etc.)
-- Extend Window interface with ChatWidget property
-- Verify: TypeScript recognizes window.ChatWidget
+- Create `src/chat-widget.d.ts` ✅
+- Define ChatWidgetConfig interface ✅
+- Define ChatWidgetAPI interface with all methods ✅
+- Define callback types (onUserMessage, onError, etc.) ✅
+- Extend Window interface with ChatWidget property ✅
+- Verify: TypeScript recognizes window.ChatWidget ✅
 
 ### FRONTEND-3.4 – Create API client for Django
 
