@@ -60,11 +60,17 @@ const App = React.createClass<Record<string, never>, AppState>({
   handleUserMessage(message: string) {
     console.log('User message received:', message);
 
+    // Set thinking state in local state and widget
     this.setState({
       lastMessage: message,
       isThinking: true,
       error: null,
     });
+
+    // Set widget thinking indicator
+    if (window.ChatWidget && window.ChatWidget.setThinking) {
+      window.ChatWidget.setThinking(true);
+    }
 
     // Send message to Django backend
     sendMessage(message, 'demo-tenant')
@@ -75,6 +81,11 @@ const App = React.createClass<Record<string, never>, AppState>({
           isThinking: false,
           lastResponse: response.response,
         });
+
+        // Clear widget thinking indicator
+        if (window.ChatWidget && window.ChatWidget.setThinking) {
+          window.ChatWidget.setThinking(false);
+        }
 
         // Send response back to widget if it's available
         if (window.ChatWidget && window.ChatWidget.sendMessage) {
@@ -93,6 +104,11 @@ const App = React.createClass<Record<string, never>, AppState>({
           isThinking: false,
           error: errorMessage,
         });
+
+        // Clear widget thinking indicator
+        if (window.ChatWidget && window.ChatWidget.setThinking) {
+          window.ChatWidget.setThinking(false);
+        }
 
         // Send error message to widget
         if (window.ChatWidget && window.ChatWidget.sendMessage) {

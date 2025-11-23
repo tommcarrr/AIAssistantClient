@@ -80,6 +80,11 @@ export interface ChatWidgetAPI {
   sendMessage(message: string): void;
 
   /**
+   * Set thinking/loading state
+   */
+  setThinking(isThinking: boolean): void;
+
+  /**
    * Get chat history
    */
   getHistory(): ChatMessage[];
