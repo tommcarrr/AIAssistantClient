@@ -13,6 +13,7 @@ React 0.14.9 frontend for testing the iComply chat widget integration with the D
 ## Prerequisites
 - Node.js 14.x or higher
 - npm 6.x or higher
+- Docker (optional, for containerized deployment)
 
 ## Installation
 ```bash
@@ -34,6 +35,28 @@ npm run build
 ```
 
 Output will be in the `dist/` directory.
+
+## Docker Deployment
+Build and run the frontend in a Docker container with NGINX:
+
+```bash
+# Build the Docker image
+docker build -t icomply-frontend:latest .
+
+# Run the container
+docker run -d -p 8082:8082 --name icomply-frontend icomply-frontend:latest
+
+# Check health
+curl http://localhost:8082/health
+
+# Stop and remove
+docker stop icomply-frontend
+docker rm icomply-frontend
+```
+
+The Dockerfile uses a multi-stage build:
+- **Stage 1**: Node.js 18 Alpine for building the production bundle
+- **Stage 2**: NGINX Alpine for serving static files
 
 ## Code Quality
 ```bash
