@@ -350,18 +350,18 @@ Exit Criteria: Widget API fully typed, no TypeScript errors.
 
 Goal: HTTP client for calling Django backend.
 Exit Criteria: Client sends messages to Django, handles responses.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Create `src/api.ts`
-- Define Django API base URL: `http://localhost:8001`
-- Create `sendMessage(message: string)` function
-- Use fetch API for POST requests
-- Return Promise<ChatResponse>
-- Handle network errors
-- Handle HTTP errors (4xx, 5xx)
-- Add timeout handling
-- Verify: API calls work in development
+- Create `src/api.ts` ✅
+- Define Django API base URL: `http://localhost:8001` ✅
+- Create `sendMessage(message: string)` function ✅
+- Use fetch API for POST requests ✅
+- Return Promise<ChatResponse> ✅
+- Handle network errors ✅
+- Handle HTTP errors (4xx, 5xx) ✅
+- Add timeout handling ✅
+- Verify: API calls work in development ✅
 
 ### FRONTEND-3.5 – Create main App component
 
