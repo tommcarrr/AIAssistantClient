@@ -387,19 +387,19 @@ Exit Criteria: App renders, widget initializes, handles messages.
 
 Goal: Complete request/response cycle with thinking indicator.
 Exit Criteria: Messages sent to backend, responses displayed, thinking indicator works.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Capture user message from widget onUserMessage event
-- Set widget thinking state: `widget.setThinking(true)`
-- Call sendMessage() API function
-- Wait for response
-- Parse response with markdown, follow-ups, footnotes
-- Format response text (handle markdown if needed)
-- Call widget.receiveMessage() with bot response
-- Set widget thinking state: `widget.setThinking(false)`
-- Handle errors: show in widget or console
-- Verify: Full message cycle works end-to-end
+- Capture user message from widget onUserMessage event ✅
+- Set widget thinking state: `widget.setThinking(true)` ✅
+- Call sendMessage() API function ✅
+- Wait for response ✅
+- Parse response with markdown, follow-ups, footnotes ✅
+- Format response text (handle markdown if needed) ✅
+- Call widget.receiveMessage() with bot response ✅
+- Set widget thinking state: `widget.setThinking(false)` ✅
+- Handle errors: show in widget or console ✅
+- Verify: Full message cycle works end-to-end ✅
 
 ### FRONTEND-3.7 – Create Dockerfile for frontend
 
