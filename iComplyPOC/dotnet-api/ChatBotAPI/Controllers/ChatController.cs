@@ -35,7 +35,7 @@ public class ChatController : ControllerBase
     [ProducesResponseType(typeof(ChatResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public IActionResult Post([FromBody] ChatRequest request)
+    public async Task<IActionResult> Post([FromBody] ChatRequest request)
     {
         try
         {
@@ -50,8 +50,8 @@ public class ChatController : ControllerBase
             _logger.LogInformation("Processing chat request for tenant: {TenantId}, message length: {MessageLength}", 
                 request.TenantId, request.Message.Length);
 
-            // Generate response
-            var response = _responseGenerator.GenerateResponse(request.Message, request.TenantId);
+            // Generate response using async method (supports future Azure integration)
+            var response = await _responseGenerator.GenerateResponseAsync(request.Message, request.TenantId);
 
             _logger.LogInformation("Successfully generated response for tenant: {TenantId}, footnotes: {FootnoteCount}", 
                 request.TenantId, response.Footnotes.Count);

@@ -4,7 +4,18 @@ namespace ChatBotAPI.Services;
 
 /// <summary>
 /// Generates simulated UK dental compliance responses with realistic content.
+/// This is a mock implementation that uses hardcoded responses for POC/testing.
+/// For production, replace with AzureResponseGenerator that uses Azure Cognitive Search + Azure OpenAI.
 /// </summary>
+/// <remarks>
+/// To switch to Azure-powered responses, update Program.cs:
+/// <code>
+/// // Change from:
+/// builder.Services.AddScoped&lt;IResponseGenerator, ResponseGenerator&gt;();
+/// // To:
+/// builder.Services.AddScoped&lt;IResponseGenerator, AzureResponseGenerator&gt;();
+/// </code>
+/// </remarks>
 public class ResponseGenerator : IResponseGenerator
 {
     private static readonly Random _random = new();
@@ -928,6 +939,19 @@ If unresolved, complainant can escalate to:
             .ToList();
 
         return selectedDocuments;
+    }
+
+    /// <summary>
+    /// Async implementation of response generation.
+    /// For this mock implementation, we simply wrap the synchronous method.
+    /// Azure-powered implementation will use this for actual async operations (API calls).
+    /// </summary>
+    public Task<ChatResponse> GenerateResponseAsync(string message, string tenantId)
+    {
+        // For mock implementation, just wrap the synchronous method
+        // Future AzureResponseGenerator will make actual async calls to Azure services
+        var response = GenerateResponse(message, tenantId);
+        return Task.FromResult(response);
     }
 
     private class ComplianceTopic
