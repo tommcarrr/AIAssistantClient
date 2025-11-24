@@ -4,6 +4,7 @@ Views for chat app.
 Provides REST API endpoints for chat functionality and health monitoring.
 """
 import logging
+import os
 from datetime import datetime
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
@@ -17,8 +18,8 @@ from .services import get_api_client
 
 logger = logging.getLogger(__name__)
 
-# Hardcoded tenant ID for POC
-TENANT_ID = "tenant-demo-001"
+# Tenant ID from environment variable or default for POC
+TENANT_ID = os.getenv("TENANT_ID", "1f2cf4cd-99a2-41a0-8e9f-9530b482c7d9")
 
 
 @require_http_methods(["GET"])
@@ -88,14 +89,21 @@ class ChatAPIView(APIView):
             api_client = get_api_client()
             dotnet_response = api_client.send_message(message, tenant_id)
             
-            # Convert .NET response keys to snake_case for Python
+            # Convert .NET response keys to snake_case for Python and match frontend expectations
+            follow_up_questions = dotnet_response.get('followUpQuestions', [])
             formatted_response = {
                 'response': dotnet_response.get('response'),
-                'follow_up_questions': dotnet_response.get('followUpQuestions', []),
+                'follow_up_prompts': [
+                    {
+                        'text': q if isinstance(q, str) else q.get('text', ''),
+                        'message': q if isinstance(q, str) else q.get('message', q.get('text', ''))
+                    }
+                    for q in follow_up_questions
+                ],
                 'footnotes': [
                     {
-                        'document_name': fn.get('documentName'),
-                        'document_id': fn.get('documentId')
+                        'text': fn.get('documentName', ''),
+                        'value': fn.get('documentId', '')
                     }
                     for fn in dotnet_response.get('footnotes', [])
                 ]

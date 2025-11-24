@@ -1,10 +1,14 @@
 // Type definitions for chat widget
-// This file provides TypeScript interfaces for the chat widget loaded from http://localhost:8080
+// This file provides TypeScript interfaces for the chat widget loaded from http://localhost:9080/chat-widget.min.js
 
 /**
  * Configuration options for initializing the chat widget
  */
 export interface ChatWidgetConfig {
+  
+  /** title displayed for the widget */
+  title?: string;
+  
   /** Unique identifier for the tenant/practice */
   tenantId: string;
 
@@ -19,6 +23,14 @@ export interface ChatWidgetConfig {
     primaryColor?: string;
     backgroundColor?: string;
     textColor?: string;
+    userMessageColor?: string;
+    botMessageColor?: string;
+    headerColor?: string;
+    fontFamily?: string;
+    borderRadius?: number;
+    width?: number;
+    promptButtonColor?: string;
+    promptButtonTextColor?: string;
   };
 
   /** Initial greeting message */
@@ -26,6 +38,9 @@ export interface ChatWidgetConfig {
 
   /** Callback when user sends a message */
   onUserMessage?: (message: string) => void;
+
+  /** Callback when a footnote is clicked */
+  onFootnoteClick?: (value: string) => void;
 
   /** Callback when bot responds */
   onBotResponse?: (response: string) => void;
@@ -60,24 +75,39 @@ export interface ChatWidgetAPI {
   init(config: ChatWidgetConfig): void;
 
   /**
-   * Open the chat widget
+   * Show the chat widget
    */
-  open(): void;
+  show(): void;
 
   /**
-   * Close the chat widget
+   * Hide the chat widget
    */
-  close(): void;
+  hide(): void;
 
   /**
-   * Toggle the chat widget open/closed state
+   * Expand the chat widget
    */
-  toggle(): void;
+  expand(): void;
 
   /**
-   * Send a message programmatically
+   * Collapse the chat widget
    */
-  sendMessage(message: string): void;
+  collapse(): void;
+
+  /**
+   * Enter fullscreen mode
+   */
+  enterFullscreen(): void;
+
+  /**
+   * Exit fullscreen mode
+   */
+  exitFullscreen(): void;
+
+  /**
+   * Toggle fullscreen mode
+   */
+  toggleFullscreen(): void;
 
   /**
    * Set thinking/loading state
@@ -85,24 +115,42 @@ export interface ChatWidgetAPI {
   setThinking(isThinking: boolean): void;
 
   /**
-   * Get chat history
+   * Receive a message from the bot
    */
-  getHistory(): ChatMessage[];
+  receiveMessage(
+    message: string,
+    followUpPrompts?: Array<{ text: string; message: string }>,
+    footnotes?: Array<{ text: string; value: string }>
+  ): void;
 
   /**
-   * Clear chat history
+   * Receive multiple messages
    */
-  clearHistory(): void;
+  receiveMessages(messages: string[]): void;
 
   /**
-   * Destroy the widget and clean up
+   * Set widget title
    */
-  destroy(): void;
+  setTitle(title: string): void;
 
   /**
-   * Check if widget is currently open
+   * Set widget position
    */
-  isOpen(): boolean;
+  setPosition(position: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'): void;
+
+  /**
+   * Set widget theme
+   */
+  setTheme(theme: {
+    primaryColor?: string;
+    backgroundColor?: string;
+    textColor?: string;
+  }): void;
+
+  /**
+   * Clear conversation history
+   */
+  clearConversation(): void;
 }
 
 /**

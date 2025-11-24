@@ -46,25 +46,50 @@ class ChatRequestSerializer(serializers.Serializer):
         return value.strip()
 
 
+class FollowUpPromptSerializer(serializers.Serializer):
+    """
+    Serializer for follow-up prompt suggestions.
+    
+    Represents suggested questions/prompts to guide the conversation.
+    """
+    text = serializers.CharField(
+        max_length=200,
+        required=True,
+        error_messages={
+            'required': 'Prompt text is required',
+            'max_length': 'Prompt text cannot exceed 200 characters'
+        }
+    )
+    message = serializers.CharField(
+        max_length=200,
+        required=True,
+        error_messages={
+            'required': 'Prompt message is required',
+            'max_length': 'Prompt message cannot exceed 200 characters'
+        }
+    )
+
+
 class FootnoteSerializer(serializers.Serializer):
     """
     Serializer for document reference footnotes.
     
     Represents citations to compliance documents in chat responses.
     """
-    document_name = serializers.CharField(
+    text = serializers.CharField(
+        max_length=500,
+        required=True,
+        error_messages={
+            'required': 'Footnote text is required',
+            'max_length': 'Footnote text cannot exceed 500 characters'
+        }
+    )
+    value = serializers.CharField(
         max_length=200,
         required=True,
         error_messages={
-            'required': 'Document name is required',
-            'max_length': 'Document name cannot exceed 200 characters'
-        }
-    )
-    document_id = serializers.UUIDField(
-        required=True,
-        error_messages={
-            'required': 'Document ID is required',
-            'invalid': 'Document ID must be a valid UUID'
+            'required': 'Footnote value is required',
+            'max_length': 'Footnote value cannot exceed 200 characters'
         }
     )
 
@@ -81,25 +106,15 @@ class ChatResponseSerializer(serializers.Serializer):
             'required': 'Response is required'
         }
     )
-    follow_up_questions = serializers.ListField(
-        child=serializers.CharField(),
-        required=True,
-        error_messages={
-            'required': 'Follow-up questions are required'
-        }
+    follow_up_prompts = FollowUpPromptSerializer(
+        many=True,
+        required=False,
+        allow_null=True,
+        default=list
     )
     footnotes = FootnoteSerializer(
         many=True,
-        required=True,
-        error_messages={
-            'required': 'Footnotes are required'
-        }
+        required=False,
+        allow_null=True,
+        default=list
     )
-
-    def validate_follow_up_questions(self, value):
-        """Validate follow-up questions list."""
-        if not isinstance(value, list):
-            raise serializers.ValidationError('Follow-up questions must be a list')
-        if len(value) == 0:
-            raise serializers.ValidationError('At least one follow-up question is required')
-        return value

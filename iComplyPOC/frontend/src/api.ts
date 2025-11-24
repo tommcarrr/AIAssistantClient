@@ -21,8 +21,10 @@ export interface ChatRequest {
  * Document reference footnote
  */
 export interface Footnote {
-  document_name: string;
-  document_id: string;
+  text: string;
+  value: string;
+  document_name?: string;
+  document_id?: string;
 }
 
 /**
@@ -32,6 +34,7 @@ export interface ChatResponse {
   response: string;
   conversation_id?: string;
   footnotes?: Footnote[];
+  follow_up_prompts?: Array<{ text: string; message: string }>;
   timestamp?: string;
 }
 
@@ -91,7 +94,7 @@ export async function sendMessage(message: string, tenantId: string): Promise<Ch
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
   try {
-    const response = await fetch(`${API_BASE_URL}/api/chatbot/`, {
+    const response = await fetch(`${API_BASE_URL}/api/chat/message`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

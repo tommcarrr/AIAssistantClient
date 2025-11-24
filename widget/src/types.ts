@@ -41,6 +41,21 @@ export interface ChatWidgetTheme {
    * Border radius for rounded corners (in pixels)
    */
   borderRadius?: number;
+
+  /**
+   * Width of the widget panel (in pixels)
+   */
+  width?: number;
+
+  /**
+   * Background color for follow-up prompt buttons
+   */
+  promptButtonColor?: string;
+
+  /**
+   * Text color for follow-up prompt buttons
+   */
+  promptButtonTextColor?: string;
 }
 
 /**

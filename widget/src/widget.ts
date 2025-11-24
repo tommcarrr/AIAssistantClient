@@ -15,7 +15,7 @@ import { DOMRenderer } from './dom';
 const DEFAULT_CONFIG = {
   title: 'Chat Widget',
   position: 'bottom-right' as const,
-  enablePersistence: true,
+  enablePersistence: false,
 };
 
 const STORAGE_KEY = 'chat-widget-messages';
@@ -41,7 +41,9 @@ export class ChatWidget implements ChatWidgetAPI {
    * @param config - Widget configuration options
    */
   init(config: ChatWidgetConfig): void {
+    console.log('Widget init called with config:', config);
     this.config = { ...DEFAULT_CONFIG, ...config };
+    console.log('Widget merged config:', this.config);
     this.state = 'collapsed';
 
     this.initializeRenderer();
@@ -53,11 +55,13 @@ export class ChatWidget implements ChatWidgetAPI {
    * Initialize the DOM renderer
    */
   private initializeRenderer(): void {
-    this.renderer.render({
+    const renderConfig = {
       position: this.config.position || DEFAULT_CONFIG.position,
       title: this.config.title || DEFAULT_CONFIG.title,
       theme: this.config.theme,
-    });
+    };
+    console.log('Rendering with config:', renderConfig);
+    this.renderer.render(renderConfig);
     this.renderer.updateState(this.state);
   }
 

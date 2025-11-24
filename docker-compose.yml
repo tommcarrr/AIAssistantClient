@@ -12,6 +12,19 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:8003
       - ASPNETCORE_ENVIRONMENT=Development
+      # Toggle between mock responses and Azure services
+      - UseAzureServices=${USE_AZURE_SERVICES:-false}
+      # Azure Cognitive Search Configuration
+      - AzureSearch__Endpoint=${AZURE_SEARCH_ENDPOINT:-}
+      - AzureSearch__ApiKey=${AZURE_SEARCH_API_KEY:-}
+      - AzureSearch__IndexName=${AZURE_SEARCH_INDEX_NAME:-icomply-documents}
+      - AzureSearch__TopResults=${AZURE_SEARCH_TOP_RESULTS:-5}
+      # Azure OpenAI Configuration
+      - AzureOpenAI__Endpoint=${AZURE_OPENAI_ENDPOINT:-}
+      - AzureOpenAI__ApiKey=${AZURE_OPENAI_API_KEY:-}
+      - AzureOpenAI__DeploymentName=${AZURE_OPENAI_DEPLOYMENT_NAME:-gpt-4}
+      - AzureOpenAI__MaxTokens=${AZURE_OPENAI_MAX_TOKENS:-2000}
+      - AzureOpenAI__Temperature=${AZURE_OPENAI_TEMPERATURE:-0.3}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
       interval: 30s
@@ -33,6 +46,7 @@ services:
       dotnet-api:
         condition: service_healthy
     environment:
+      - TENANT_ID=${TENANT_ID}
       - DOTNET_API_URL=http://dotnet-api:8003
       - ALLOWED_ORIGINS=http://localhost:8082,http://icomply-frontend:8082
     healthcheck:

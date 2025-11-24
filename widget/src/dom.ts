@@ -52,6 +52,7 @@ const DEFAULT_THEME = {
   headerColor: '#007bff',
   fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   borderRadius: 12,
+  width: 420,
 } as const;
 
 /**
@@ -107,8 +108,20 @@ export class DOMRenderer {
     this.icon = document.createElement('div');
     this.icon.className = CSS_CLASSES.ICON;
     this.icon.innerHTML = `
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="currentColor"/>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Robot head (larger, more rounded) -->
+        <rect x="4" y="5" width="16" height="15" rx="3" fill="#FFFFFF"/>
+        <!-- Antenna -->
+        <line x1="12" y1="2" x2="12" y2="5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="12" cy="1.5" r="1.5" fill="#FFFFFF"/>
+        <!-- Eyes (friendly and slightly larger) -->
+        <circle cx="9" cy="11" r="1.8" fill="#333333"/>
+        <circle cx="15" cy="11" r="1.8" fill="#333333"/>
+        <!-- Friendly smile (curved) -->
+        <path d="M 8 15.5 Q 12 18 16 15.5" stroke="#333333" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <!-- Ears/Sensors (slightly rounder) -->
+        <rect x="2" y="10" width="2" height="5" rx="1" fill="#FFFFFF"/>
+        <rect x="20" y="10" width="2" height="5" rx="1" fill="#FFFFFF"/>
       </svg>
     `;
     this.icon.setAttribute('role', 'button');
@@ -128,13 +141,13 @@ export class DOMRenderer {
         <h3 class="${CSS_CLASSES.TITLE}">${this.escapeHtml(title)}</h3>
         <div class="chat-widget-header-actions">
           <button class="${CSS_CLASSES.FULLSCREEN_BTN}" aria-label="${ARIA_LABELS.TOGGLE_FULLSCREEN}" title="${ARIA_LABELS.TOGGLE_FULLSCREEN}">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M2 2H6V4H4V6H2V2ZM10 2H14V6H12V4H10V2ZM2 10H4V12H6V14H2V10ZM12 12V10H14V14H10V12H12Z" fill="currentColor"/>
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 3H8V5H5V8H3V3ZM12 3H17V8H15V5H12V3ZM3 12H5V15H8V17H3V12ZM15 15V12H17V17H12V15H15Z" fill="currentColor"/>
             </svg>
           </button>
           <button class="${CSS_CLASSES.CLOSE_BTN}" aria-label="${ARIA_LABELS.CLOSE_CHAT}" title="${ARIA_LABELS.CLOSE_CHAT}">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12.6 3.4L10 6L12.6 8.6L11.2 10L8.6 7.4L6 10L3.4 7.4L6 4.8L3.4 2.2L4.8 0.8L7.4 3.4L10 0.8L12.6 3.4Z" fill="currentColor"/>
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15.5 5.91L11.41 10L15.5 14.09L14.09 15.5L10 11.41L5.91 15.5L4.5 14.09L8.59 10L4.5 5.91L5.91 4.5L10 8.59L14.09 4.5L15.5 5.91Z" fill="currentColor"/>
             </svg>
           </button>
         </div>
@@ -168,17 +181,65 @@ export class DOMRenderer {
   /**
    * Generate CSS variables from theme configuration
    */
+  /**
+   * Calculate contrasting text color (black or white) based on background brightness
+   */
+  private getContrastTextColor(backgroundColor: string): string {
+    // Parse hex color
+    const hex = backgroundColor.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    
+    // Calculate relative luminance using WCAG formula
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    
+    // Return black for light backgrounds, white for dark backgrounds
+    return luminance > 0.5 ? '#333333' : '#FFFFFF';
+  }
+
+  /**
+   * Adjust color brightness for hover effects
+   */
+  private adjustColorBrightness(color: string, percent: number): string {
+    // Parse hex color
+    const hex = color.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    
+    // Adjust brightness
+    const adjust = (val: number) => Math.max(0, Math.min(255, val + (val * percent / 100)));
+    const newR = Math.round(adjust(r));
+    const newG = Math.round(adjust(g));
+    const newB = Math.round(adjust(b));
+    
+    return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+  }
+
   private getThemeVariables(): string {
     const t = this.theme;
+    const primaryColor = t.primaryColor || DEFAULT_THEME.primaryColor;
+    const userMessageColor = t.userMessageColor || DEFAULT_THEME.userMessageColor;
+    const botMessageColor = t.botMessageColor || DEFAULT_THEME.botMessageColor;
+    
     return `
-      --primary-color: ${t.primaryColor || DEFAULT_THEME.primaryColor};
+      --primary-color: ${primaryColor};
+      --primary-hover: ${this.adjustColorBrightness(primaryColor, -10)};
+      --primary-light: ${this.adjustColorBrightness(primaryColor, 40)};
       --background-color: ${t.backgroundColor || DEFAULT_THEME.backgroundColor};
       --text-color: ${t.textColor || DEFAULT_THEME.textColor};
-      --user-message-color: ${t.userMessageColor || DEFAULT_THEME.userMessageColor};
-      --bot-message-color: ${t.botMessageColor || DEFAULT_THEME.botMessageColor};
+      --user-message-color: ${userMessageColor};
+      --user-message-text: ${this.getContrastTextColor(userMessageColor)};
+      --user-message-hover: ${this.adjustColorBrightness(userMessageColor, -10)};
+      --bot-message-color: ${botMessageColor};
+      --bot-message-text: ${this.getContrastTextColor(botMessageColor)};
       --header-color: ${t.headerColor || DEFAULT_THEME.headerColor};
       --font-family: ${t.fontFamily || DEFAULT_THEME.fontFamily};
       --border-radius: ${t.borderRadius !== undefined ? t.borderRadius + 'px' : DEFAULT_THEME.borderRadius + 'px'};
+      --widget-width: ${t.width !== undefined ? t.width + 'px' : DEFAULT_THEME.width + 'px'};
+      --prompt-button-bg: ${t.promptButtonColor || primaryColor};
+      --prompt-button-text: ${t.promptButtonTextColor || this.getContrastTextColor(t.promptButtonColor || primaryColor)};
     `;
   }
 
@@ -239,6 +300,7 @@ export class DOMRenderer {
       .chat-widget-icon:hover {
         transform: scale(1.05);
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        background: var(--primary-hover);
       }
       
       .chat-widget-icon:focus {
@@ -247,7 +309,7 @@ export class DOMRenderer {
       }
       
       .chat-widget-panel {
-        width: 380px;
+        width: var(--widget-width);
         height: 600px;
         background: var(--background-color);
         border-radius: var(--border-radius);
@@ -260,7 +322,7 @@ export class DOMRenderer {
       .chat-widget-header {
         background: var(--header-color);
         color: white;
-        padding: 16px;
+        padding: 16px 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -274,7 +336,7 @@ export class DOMRenderer {
       
       .chat-widget-header-actions {
         display: flex;
-        gap: 8px;
+        gap: 4px;
       }
       
       .chat-widget-header-actions button {
@@ -283,11 +345,18 @@ export class DOMRenderer {
         color: white;
         cursor: pointer;
         padding: 4px;
+        width: 28px;
+        height: 28px;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 4px;
         transition: background 0.2s;
+      }
+      
+      .chat-widget-header-actions button svg {
+        width: 18px;
+        height: 18px;
       }
       
       .chat-widget-header-actions button:hover {
@@ -329,13 +398,13 @@ export class DOMRenderer {
       
       .chat-message-user .chat-message-content {
         background: var(--user-message-color);
-        color: white;
+        color: var(--user-message-text);
         border-bottom-right-radius: 4px;
       }
       
       .chat-message-bot .chat-message-content {
         background: var(--bot-message-color);
-        color: var(--text-color);
+        color: var(--bot-message-text);
         border-bottom-left-radius: 4px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
       }
@@ -370,6 +439,45 @@ export class DOMRenderer {
       .chat-message-content a:hover {
         opacity: 0.8;
       }
+
+      /* Compact header styles for chat */
+      .chat-message-content h1 {
+        font-size: 1.3em;
+        font-weight: 600;
+        margin: 0.4em 0 0.3em 0;
+        line-height: 1.3;
+      }
+
+      .chat-message-content h2 {
+        font-size: 1.15em;
+        font-weight: 600;
+        margin: 0.35em 0 0.25em 0;
+        line-height: 1.3;
+      }
+
+      .chat-message-content h3 {
+        font-size: 1.05em;
+        font-weight: 600;
+        margin: 0.3em 0 0.2em 0;
+        line-height: 1.3;
+      }
+
+      .chat-message-content h1:first-child,
+      .chat-message-content h2:first-child,
+      .chat-message-content h3:first-child {
+        margin-top: 0;
+      }
+
+      /* Compact list styles for chat */
+      .chat-message-content ul {
+        margin: 0.3em 0;
+        padding-left: 1.5em;
+      }
+
+      .chat-message-content li {
+        margin: 0.2em 0;
+        line-height: 1.4;
+      }
       
       .chat-message-time {
         font-size: 11px;
@@ -379,11 +487,17 @@ export class DOMRenderer {
       }
       
       .chat-message-footnotes {
-        margin-top: 8px;
-        padding-top: 8px;
-        border-top: 1px solid #e9ecef;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
         font-size: 12px;
-        color: #6c757d;
+        color: inherit;
+        opacity: 0.8;
+      }
+      
+      .chat-message-user .chat-message-footnotes {
+        border-top-color: rgba(255, 255, 255, 0.3);
+        color: white;
       }
       
       .chat-footnote-ref {
@@ -413,16 +527,16 @@ export class DOMRenderer {
       
       .chat-message-prompts {
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         gap: 8px;
         margin-top: 12px;
         padding: 0;
       }
       
       .chat-prompt-button {
-        background: #f8f9fa;
-        border: 1.5px solid #007bff;
-        color: #007bff;
+        background: var(--prompt-button-bg);
+        border: none;
+        color: var(--prompt-button-text);
         padding: 8px 16px;
         border-radius: 20px;
         font-size: 13px;
@@ -430,18 +544,26 @@ export class DOMRenderer {
         cursor: pointer;
         transition: all 0.2s;
         font-family: inherit;
+        width: 100%;
+        text-align: center;
       }
       
       .chat-prompt-button:hover {
-        background: #e3f2fd;
-        border-color: #0056b3;
-        color: #0056b3;
+        background: var(--primary-hover);
+        color: var(--prompt-button-text);
         transform: translateY(-1px);
-        box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
       }
       
       .chat-prompt-button:active {
         transform: scale(0.97);
+      }
+      
+      .chat-prompt-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
       }
       
       .chat-widget-thinking {
@@ -526,7 +648,7 @@ export class DOMRenderer {
       }
       
       .chat-widget-send-btn:hover {
-        background: #0056b3;
+        background: var(--primary-hover);
       }
       
       .chat-widget-send-btn:disabled {
@@ -755,15 +877,8 @@ export class DOMRenderer {
       }
       
       contentWrapper.innerHTML = content;
-      messageEl.appendChild(contentWrapper);
 
-      // Create time element
-      const timeEl = document.createElement('div');
-      timeEl.className = 'chat-message-time';
-      timeEl.textContent = this.formatTime(message.timestamp);
-      messageEl.appendChild(timeEl);
-
-      // Add footnotes list if present
+      // Add footnotes list inside content wrapper if present
       if (message.footnotes && message.footnotes.length > 0) {
         const footnotesContainer = document.createElement('div');
         footnotesContainer.className = 'chat-message-footnotes';
@@ -777,8 +892,16 @@ export class DOMRenderer {
           footnotesContainer.appendChild(footnoteEl);
         });
 
-        messageEl.appendChild(footnotesContainer);
+        contentWrapper.appendChild(footnotesContainer);
       }
+      
+      messageEl.appendChild(contentWrapper);
+
+      // Create time element
+      const timeEl = document.createElement('div');
+      timeEl.className = 'chat-message-time';
+      timeEl.textContent = this.formatTime(message.timestamp);
+      messageEl.appendChild(timeEl);
 
       // Add follow-up prompts if present (will be after footnotes)
       if (message.followUpPrompts && message.followUpPrompts.length > 0) {
@@ -799,8 +922,13 @@ export class DOMRenderer {
       messagesContainer.appendChild(messageEl);
     });
 
-    // Scroll to bottom
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    // Scroll to show the top of the last message
+    if (messages.length > 0) {
+      const lastMessage = messagesContainer.lastElementChild as HTMLElement;
+      if (lastMessage) {
+        lastMessage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
   }
 
   /**
@@ -840,6 +968,14 @@ export class DOMRenderer {
     if (sendBtn) {
       sendBtn.disabled = !enabled;
     }
+    
+    // Also disable/enable all prompt buttons
+    const promptButtons = this.shadowRoot?.querySelectorAll('.chat-prompt-button');
+    if (promptButtons) {
+      promptButtons.forEach((btn) => {
+        (btn as HTMLButtonElement).disabled = !enabled;
+      });
+    }
   }
 
   /**
@@ -858,6 +994,11 @@ export class DOMRenderer {
   private renderMarkdown(text: string): string {
     let html = this.escapeHtml(text);
 
+    // Headers: # H1, ## H2, ### H3
+    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
     // Bold: **text** or __text__
     html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
@@ -872,8 +1013,14 @@ export class DOMRenderer {
     // Links: [text](url)
     html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
-    // Line breaks: \n -> <br>
-    html = html.replace(/\n/g, '<br>');
+    // Unordered lists: - item (convert to proper <ul><li> structure)
+    html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>)(\n<li>)/g, '$1$2'); // Group consecutive list items
+    html = html.replace(/(<li>.*<\/li>)/g, '<ul>$1</ul>'); // Wrap in <ul>
+    html = html.replace(/<\/ul>\n<ul>/g, ''); // Merge adjacent lists
+
+    // Line breaks: \n -> <br> (but not for headers or list items)
+    html = html.replace(/\n(?!<[h|u|l])/g, '<br>');
 
     return html;
   }

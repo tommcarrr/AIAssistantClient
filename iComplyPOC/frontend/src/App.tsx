@@ -9,6 +9,8 @@ interface AppState {
   error: string | null;
   lastMessage: string;
   lastResponse: string;
+  lastClickedFootnote: { text: string; value: string } | null;
+  lastFootnotes: Array<{ text: string; value: string }>;
 }
 
 const App = React.createClass<Record<string, never>, AppState>({
@@ -20,7 +22,30 @@ const App = React.createClass<Record<string, never>, AppState>({
       error: null,
       lastMessage: '',
       lastResponse: '',
+      lastClickedFootnote: null,
+      lastFootnotes: [],
     };
+  },
+
+  handleFootnoteClick(value: string) {
+    console.log('Footnote clicked:', value);
+    
+    // Find the footnote details from the last response
+    const footnote = this.state.lastFootnotes.find((fn: { text: string; value: string }) => fn.value === value);
+    
+    if (footnote) {
+      this.setState({
+        lastClickedFootnote: footnote,
+      });
+    } else {
+      // Fallback if footnote not found in stored list
+      this.setState({
+        lastClickedFootnote: {
+          text: 'Unknown Document',
+          value: value,
+        },
+      });
+    }
   },
 
   componentDidMount() {
@@ -38,10 +63,17 @@ const App = React.createClass<Record<string, never>, AppState>({
 
         window.ChatWidget.init({
           tenantId: 'demo-tenant',
-          apiEndpoint: 'http://localhost:8001/api/chatbot/',
+          title: 'Compliance Assistant',
+          apiEndpoint: 'http://localhost:8001/api/chat/message',
           position: 'bottom-right',
           greeting: 'Hello! I can help you with dental compliance questions.',
+          theme: {
+            primaryColor: '#ffbe00',
+            headerColor: '#ffbe00',
+            userMessageColor: '#484e61',
+          },
           onUserMessage: this.handleUserMessage,
+          onFootnoteClick: this.handleFootnoteClick,
           onError: this.handleError,
           onOpen: () => console.log('Widget opened'),
           onClose: () => console.log('Widget closed'),
@@ -49,11 +81,6 @@ const App = React.createClass<Record<string, never>, AppState>({
 
         this.setState({ widgetInitialized: true });
         console.log('Widget initialized with configuration');
-
-        // Verify widget initialized correctly
-        if (window.ChatWidget.isOpen && typeof window.ChatWidget.isOpen !== 'function') {
-          console.warn('Widget may not have initialized correctly - missing expected methods');
-        }
       } catch (err) {
         console.error('Failed to initialize widget:', err);
         const errorMessage =
@@ -77,7 +104,7 @@ const App = React.createClass<Record<string, never>, AppState>({
         } else {
           this.setState({
             error:
-              'Chat widget failed to load from http://localhost:8080. Please ensure the widget CDN is running.',
+              'Chat widget failed to load from http://localhost:9080. Please ensure the widget CDN is running.',
           });
         }
       }, 1000);
@@ -122,15 +149,20 @@ const App = React.createClass<Record<string, never>, AppState>({
         this.setState({
           isThinking: false,
           lastResponse: response.response,
+          lastFootnotes: response.footnotes || [],
         });
 
         // Clear widget thinking indicator
         this.clearThinkingState();
 
         // Send response back to widget if it's available
-        if (window.ChatWidget && window.ChatWidget.sendMessage) {
+        if (window.ChatWidget && window.ChatWidget.receiveMessage) {
           try {
-            window.ChatWidget.sendMessage(response.response);
+            window.ChatWidget.receiveMessage(
+              response.response,
+              response.follow_up_prompts || [],
+              response.footnotes || []
+            );
           } catch (err) {
             console.error('Failed to send message to widget:', err);
             this.setState({
@@ -143,22 +175,16 @@ const App = React.createClass<Record<string, never>, AppState>({
         console.error('API error:', err);
 
         let errorMessage = 'An unexpected error occurred. Please try again.';
-        let userMessage = 'Sorry, I encountered an error. Please try again later.';
 
         if (err instanceof ChatApiError) {
           if (err.status === 0) {
             errorMessage = 'Cannot reach Django backend. Please ensure it is running on port 8001.';
-            userMessage =
-              'Unable to connect to the server. Please check your connection and try again.';
           } else if (err.status === 408) {
             errorMessage = 'Request timeout - server took too long to respond.';
-            userMessage = 'The request timed out. Please try again with a shorter message.';
           } else if (err.status >= 500) {
             errorMessage = `Server error (${err.status}): ${err.message}`;
-            userMessage = 'The server encountered an error. Please try again later.';
           } else if (err.status >= 400) {
             errorMessage = `Client error (${err.status}): ${err.message}`;
-            userMessage = 'There was a problem with your request. Please try again.';
           } else {
             errorMessage = `Error ${err.status}: ${err.message}`;
           }
@@ -175,9 +201,9 @@ const App = React.createClass<Record<string, never>, AppState>({
         this.clearThinkingState();
 
         // Send error message to widget
-        if (window.ChatWidget && window.ChatWidget.sendMessage) {
+        if (window.ChatWidget && window.ChatWidget.receiveMessage) {
           try {
-            window.ChatWidget.sendMessage(userMessage);
+            window.ChatWidget.receiveMessage(errorMessage);
           } catch (widgetErr) {
             console.error('Failed to send error message to widget:', widgetErr);
           }
@@ -263,6 +289,16 @@ const App = React.createClass<Record<string, never>, AppState>({
               <div className="interaction-item">
                 <span className="interaction-label">Bot:</span>
                 <div className="interaction-text">{this.state.lastResponse}</div>
+              </div>
+            )}
+            {this.state.lastClickedFootnote && (
+              <div className="interaction-item">
+                <span className="interaction-label">Clicked Source:</span>
+                <div className="interaction-text">
+                  <strong>Document:</strong> {this.state.lastClickedFootnote.text}
+                  <br />
+                  <strong>ID:</strong> {this.state.lastClickedFootnote.value}
+                </div>
               </div>
             )}
           </div>

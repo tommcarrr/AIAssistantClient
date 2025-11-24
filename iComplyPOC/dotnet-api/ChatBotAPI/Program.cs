@@ -1,4 +1,5 @@
 using ChatBotAPI.Services;
+using ChatBotAPI.Models;
 using Serilog;
 using Serilog.Events;
 
@@ -24,8 +25,28 @@ try
     // Add services to the container.
     builder.Services.AddControllers();
 
+// Configure Azure Search settings
+builder.Services.Configure<AzureSearchConfig>(
+    builder.Configuration.GetSection(AzureSearchConfig.SectionName));
+
+// Configure Azure OpenAI settings
+builder.Services.Configure<AzureOpenAIConfig>(
+    builder.Configuration.GetSection(AzureOpenAIConfig.SectionName));
+
 // Register ResponseGenerator as Singleton
-builder.Services.AddSingleton<IResponseGenerator, ResponseGenerator>();
+// Use AzureResponseGenerator for production with real Azure services
+// Use ResponseGenerator for development/testing with mock responses
+var useAzureServices = builder.Configuration.GetValue<bool>("UseAzureServices", false);
+if (useAzureServices)
+{
+    builder.Services.AddSingleton<IResponseGenerator, AzureResponseGenerator>();
+    Log.Information("Using AzureResponseGenerator with real Azure services");
+}
+else
+{
+    builder.Services.AddSingleton<IResponseGenerator, ResponseGenerator>();
+    Log.Information("Using mock ResponseGenerator for development");
+}
 
 // Configure CORS to allow requests from Django backend
 builder.Services.AddCors(options =>

@@ -202,6 +202,18 @@ All code in this repository follows strict quality standards defined in `CONSTIT
 - Comprehensive documentation
 - Clear error handling
 
+## Documentation
+
+Detailed documentation is organized in the `docs/` folder:
+
+- **[Documentation Index](docs/README.md)** - Complete documentation overview
+- **[Azure Integration Guide](docs/AZURE_INTEGRATION.md)** - Azure Cognitive Search + OpenAI setup
+- **[Test Results](docs/TEST_RESULTS.md)** - Comprehensive testing documentation
+- **[Security Review](docs/SECURITY_REVIEW.md)** - Security analysis and recommendations
+- **[Performance Results](docs/PERFORMANCE_TEST_RESULTS.md)** - Performance benchmarks
+
+For iComply POC specific documentation, see `iComplyPOC/docs/`.
+
 ## Contributing
 
 Work is tracked in `BACKLOG.md` with tasks organized by epic. Each task includes:
