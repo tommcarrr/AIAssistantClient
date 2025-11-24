@@ -1,20 +1,55 @@
 # Docker Compose Setup
 
-This directory contains a Docker Compose configuration for running the complete chat widget system with a CDN and sample application.
+This directory contains a Docker Compose configuration for running the complete chat widget system including:
+- Widget CDN and sample application
+- iComply POC: Full-stack demonstration with .NET 8, Django 5.1.5, and React 0.14.9
 
 ## Services
 
-### widget-cdn (Port 8080)
+### Widget & Sample App
+
+#### widget-cdn (Port 9080)
 - **Purpose:** NGINX CDN server hosting the built widget files
 - **Image:** Built from `widget/Dockerfile`
 - **Access:** <http://localhost:9080/chat-widget.umd.js>
 - **Health Check:** Monitors `/health` endpoint
 
-### sample-app (Port 3000)
+#### sample-app (Port 3000)
 - **Purpose:** React sample application demonstrating widget integration
 - **Image:** Built from `sample-app/Dockerfile`
 - **Access:** http://localhost:3000
 - **Dependencies:** Waits for widget-cdn to be healthy
+
+### iComply POC Services
+
+#### dotnet-api (Port 8003)
+- **Purpose:** .NET 8 ChatBotAPI - Core response generation service
+- **Image:** Built from `iComplyPOC/dotnet-api/Dockerfile`
+- **Access:** http://localhost:8003
+- **Health Check:** `GET /health`
+- **Environment Variables:**
+  - `ASPNETCORE_URLS=http://+:8003`
+  - `ASPNETCORE_ENVIRONMENT=Development`
+
+#### django-backend (Port 8001)
+- **Purpose:** Django 5.1.5 middleware - Proxies requests to .NET API
+- **Image:** Built from `iComplyPOC/django-backend/Dockerfile`
+- **Access:** http://localhost:8001
+- **Health Check:** `GET /api/health/`
+- **Environment Variables:**
+  - `DOTNET_API_URL=http://dotnet-api:8003` (Docker service name)
+  - `ALLOWED_ORIGINS=http://localhost:8082,http://icomply-frontend:8082`
+- **Dependencies:** Waits for dotnet-api to be healthy
+
+#### icomply-frontend (Port 8082)
+- **Purpose:** React 0.14.9 frontend - User interface for POC
+- **Image:** Built from `iComplyPOC/frontend/Dockerfile`
+- **Access:** http://localhost:8082
+- **Health Check:** `wget /health`
+- **Environment Variables:**
+  - `DJANGO_API_URL=http://django-backend:8001` (for reference only)
+- **Dependencies:** Waits for django-backend to be healthy
+- **Note:** Browser makes requests to http://localhost:8001 from host machine
 
 ## Usage
 
@@ -66,6 +101,8 @@ docker-compose up --build widget-cdn
 
 ## Architecture
 
+### Widget & Sample App Architecture
+
 ```
 ┌─────────────────┐
 │   Browser       │
@@ -89,6 +126,61 @@ docker-compose up --build widget-cdn
 │   Port 9080         │
 └─────────────────────┘
 ```
+
+### iComply POC Architecture
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                         Host Machine / Browser               │
+│                                                              │
+│  User opens http://localhost:8082 (icomply-frontend)        │
+│  Browser loads React app                                     │
+│  Browser makes API calls to http://localhost:8001            │
+└────────────────────────┬─────────────────────────────────────┘
+                         │
+                         │ HTTP (port 8082)
+                         ▼
+         ┌───────────────────────────────┐
+         │     icomply-frontend          │
+         │     NGINX + React 0.14.9      │
+         │     Port: 8082                │
+         └───────────────────────────────┘
+                         │
+                         │ Browser → Django
+                         │ HTTP (localhost:8001 from host)
+                         ▼
+         ┌───────────────────────────────┐
+         │     django-backend            │
+         │     Django 5.1.5 + Gunicorn   │
+         │     Port: 8001                │
+         │     Env: DOTNET_API_URL       │
+         └──────────┬────────────────────┘
+                    │
+                    │ Container → Container
+                    │ HTTP (http://dotnet-api:8003)
+                    │ Uses Docker service name
+                    ▼
+         ┌───────────────────────────────┐
+         │     dotnet-api                │
+         │     .NET 8 ChatBotAPI         │
+         │     Port: 8003                │
+         └───────────────────────────────┘
+```
+
+### Networking Model
+
+**Key Points:**
+1. **Browser to Frontend**: Browser accesses React app via `http://localhost:8082` (mapped from host)
+2. **Browser to Django**: Browser makes API calls to `http://localhost:8001` (mapped from host)
+3. **Django to .NET**: Container-to-container communication via Docker service name `http://dotnet-api:8003`
+4. **Service Discovery**: Docker's internal DNS resolves service names (e.g., `dotnet-api`, `django-backend`)
+5. **Port Mapping**: All services expose ports to host for direct access and debugging
+
+**Why this design:**
+- Frontend is static files served by NGINX, runs in browser (not server-side)
+- Browser cannot use Docker service names, must use localhost
+- Server-to-server communication (Django → .NET) uses internal Docker network
+- Allows local development AND Docker deployment with same codebase
 
 ## Network
 

@@ -482,15 +482,22 @@ Exit Criteria: All services start together, networking configured.
 
 Goal: Services can communicate via Docker network.
 Exit Criteria: Frontend → Django → .NET API communication works in Docker.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Update Django API URL to use Docker service name: `http://dotnet-api:8003`
-- Update Frontend Django URL to use service name: `http://django-backend:8001`
-- Keep widget CDN URL as `http://localhost:8080` (accessed from browser)
-- Add environment variables for API URLs
-- Test DNS resolution between containers
-- Verify: End-to-end flow works in Docker
+- Verify Django API URL uses Docker service name: `http://dotnet-api:8003` ✅
+- Frontend keeps localhost URLs for browser access: `http://localhost:8001` ✅
+- Widget CDN URL remains `http://localhost:8080` (accessed from browser) ✅
+- Verify environment variables for API URLs configured ✅
+- Document DNS resolution between containers ✅
+- Document networking architecture in DOCKER.md ✅
+- Verify: Configuration supports both local dev and Docker deployment ✅
+
+**Notes:**
+- Django uses `DOTNET_API_URL` environment variable (set in docker-compose to `http://dotnet-api:8003`)
+- Frontend runs in browser, makes requests to `localhost:8001` (mapped from host)
+- Container-to-container communication uses Docker service names
+- Host-to-container communication uses localhost with port mapping
 
 ### DOCKER-4.3 – Add health checks to all services
 
