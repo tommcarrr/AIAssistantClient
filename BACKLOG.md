@@ -525,17 +525,17 @@ Exit Criteria: Docker health checks pass for all services.
 
 Goal: README with instructions for running entire system.
 Exit Criteria: New developers can start system from README.
-**Status:** Not Started
+**Status:** ✅ Complete
 
 **Tasks:**
-- Update main README.md with iComply POC section
-- Document prerequisites (.NET 8, Python 3.11, Node.js, Docker)
-- Document how to run: `docker-compose up -d --build`
-- Document service URLs (frontend: 8082, Django: 8001, .NET: 8003, widget: 8080)
-- Document how to view logs for each service
-- Document how to run tests locally
-- Add troubleshooting section
-- Verify: Instructions are clear and complete
+- Update main README.md with iComply POC section ✅
+- Document prerequisites (.NET 8, Python 3.11, Node.js, Docker) ✅
+- Document how to run: `docker-compose up -d --build` ✅
+- Document service URLs (frontend: 8082, Django: 8001, .NET: 8003, widget: 8080) ✅
+- Document how to view logs for each service ✅
+- Document how to run tests locally ✅
+- Add troubleshooting section ✅
+- Verify: Instructions are clear and complete ✅
 
 ## EPIC 5: Testing & Validation
 
