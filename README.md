@@ -18,8 +18,15 @@ ChatBotClient/
 
 ### Prerequisites
 
+**For Widget & Sample App:**
 - Node.js 18.x or 20.x
 - npm
+
+**For iComply POC:**
+- Node.js 18.x or 20.x
+- Python 3.11+
+- .NET 8 SDK
+- Docker & Docker Compose (for containerized deployment)
 
 ### Development
 
@@ -259,6 +266,135 @@ All services include health checks for reliable orchestration:
 - Widget CDN: `http://localhost:9080/health`
 
 See `DOCKER.md` for complete Docker setup documentation.
+
+### Viewing Logs
+
+View logs for specific services:
+
+```bash
+# All services
+docker-compose logs -f
+
+# Specific service
+docker-compose logs -f dotnet-api
+docker-compose logs -f django-backend
+docker-compose logs -f icomply-frontend
+docker-compose logs -f widget-cdn
+docker-compose logs -f sample-app
+
+# Last 100 lines
+docker-compose logs --tail=100 django-backend
+```
+
+### Running Tests Locally
+
+#### .NET API Tests
+
+```bash
+cd iComplyPOC/dotnet-api
+dotnet test
+```
+
+#### Django Backend Tests
+
+```bash
+cd iComplyPOC/django-backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1  # Windows
+source venv/bin/activate      # Linux/Mac
+pip install -r requirements.txt
+python manage.py test
+```
+
+#### Frontend Build & Tests
+
+```bash
+cd iComplyPOC/frontend
+npm install
+npm run type-check
+npm run lint
+npm run build
+```
+
+#### Widget Tests
+
+```bash
+cd widget
+npm install
+npm test
+```
+
+### Troubleshooting
+
+#### Services Not Starting
+
+**Check service health:**
+```bash
+docker-compose ps
+```
+
+**Rebuild containers:**
+```bash
+docker-compose down
+docker-compose up -d --build --force-recreate
+```
+
+#### Port Conflicts
+
+If ports are already in use:
+- Widget CDN (9080): Change in docker-compose.yml
+- Sample App (3000): Change in docker-compose.yml
+- .NET API (8003): Change in docker-compose.yml and Django DOTNET_API_URL
+- Django (8001): Change in docker-compose.yml and frontend API calls
+- Frontend (8082): Change in docker-compose.yml and Django CORS settings
+
+#### Connection Errors
+
+**Django can't reach .NET API:**
+- Check dotnet-api is healthy: `docker-compose ps`
+- Verify environment variable: `docker-compose exec django-backend env | grep DOTNET`
+- Check logs: `docker-compose logs dotnet-api`
+
+**Browser can't reach Django:**
+- Verify Django is running: `http://localhost:8001/api/health/`
+- Check CORS settings in Django settings.py
+- Check browser console for CORS errors
+
+**Widget not loading:**
+- Verify widget-cdn is healthy: `docker-compose ps`
+- Check widget file exists: `curl http://localhost:9080/chat-widget.umd.js`
+- Check browser console for 404 errors
+
+#### Build Failures
+
+**Clear Docker cache:**
+```bash
+docker-compose build --no-cache
+docker system prune -a  # Remove all unused images
+```
+
+**Node.js memory issues:**
+```bash
+# Increase Node.js memory limit
+$env:NODE_OPTIONS="--max-old-space-size=4096"  # Windows
+export NODE_OPTIONS="--max-old-space-size=4096"  # Linux/Mac
+```
+
+**.NET restore failures:**
+```bash
+cd iComplyPOC/dotnet-api
+dotnet clean
+dotnet restore --force
+dotnet build
+```
+
+#### Health Check Failures
+
+If health checks fail repeatedly:
+- Increase `start_period` in docker-compose.yml
+- Check service logs for startup errors
+- Verify health check endpoints respond correctly
+- Ensure curl/wget are installed in containers
 
 ## License
 
