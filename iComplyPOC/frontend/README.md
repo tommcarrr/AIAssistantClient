@@ -96,13 +96,28 @@ frontend/
 ├── src/
 │   ├── index.tsx          # Application entry point
 │   ├── App.tsx            # Main React component
+│   ├── App.css            # Application styles
 │   ├── api.ts             # Django API client
+│   ├── chat-widget.d.ts   # TypeScript definitions for widget
 │   └── index.html         # HTML template
 ├── dist/                  # Production build output
 ├── package.json           # Dependencies and scripts
 ├── tsconfig.json          # TypeScript configuration
 └── webpack.config.js      # Webpack configuration
 ```
+
+## Styling
+The application uses a clean, professional design with:
+- **Responsive layout**: Adapts to mobile, tablet, and desktop screens
+- **Neutral color scheme**: White background with blue accents
+- **Card-based UI**: Each section is a styled panel with hover effects
+- **CSS organization**: Separate App.css file for maintainability
+- **Widget-friendly**: Bottom padding ensures widget doesn't overlap content
+
+The CSS includes media queries for:
+- Desktop (default): Full-width panels with max-width 900px
+- Tablet (≤768px): Adjusted padding and font sizes
+- Mobile (≤480px): Compact layout optimized for small screens
 
 ## Notes
 - React 0.14.9 uses older JSX syntax and lifecycle methods

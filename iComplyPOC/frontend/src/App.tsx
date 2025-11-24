@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { sendMessage, ChatApiError } from './api';
+import './App.css';
 
 interface AppState {
   widgetLoaded: boolean;
@@ -212,93 +213,71 @@ const App = React.createClass<Record<string, never>, AppState>({
 
   render() {
     return (
-      <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif', maxWidth: '800px' }}>
-        <h1 style={{ color: '#2c5aa0', marginBottom: '10px' }}>
-          iComply Dental Compliance Assistant
-        </h1>
+      <div className="app-container">
+        {/* Header */}
+        <header className="app-header">
+          <h1 className="app-title">iComply Dental Compliance Assistant</h1>
+          <p className="app-subtitle">Proof of Concept - React 0.14.9 Integration</p>
+        </header>
 
         {/* Status Panel */}
-        <div
-          style={{
-            padding: '15px',
-            backgroundColor: '#f5f5f5',
-            borderRadius: '5px',
-            marginBottom: '20px',
-          }}
-        >
-          <h2 style={{ fontSize: '18px', marginTop: '0' }}>System Status</h2>
-          <p>
-            <strong>Widget:</strong> {this.state.widgetLoaded ? '✅ Loaded' : '❌ Not Loaded'}
+        <div className="panel status-panel">
+          <h2 className="panel-title">System Status</h2>
+          <p className="status-item">
+            <span className="status-label">Widget:</span>{' '}
+            {this.state.widgetLoaded ? '✅ Loaded' : '❌ Not Loaded'}
           </p>
-          <p>
-            <strong>Initialized:</strong> {this.state.widgetInitialized ? '✅ Yes' : '❌ No'}
+          <p className="status-item">
+            <span className="status-label">Initialized:</span>{' '}
+            {this.state.widgetInitialized ? '✅ Yes' : '❌ No'}
           </p>
-          <p>
-            <strong>Status:</strong> {this.state.isThinking ? '⏳ Processing...' : '✅ Ready'}
+          <p className="status-item">
+            <span className="status-label">Status:</span>{' '}
+            {this.state.isThinking ? '⏳ Processing...' : '✅ Ready'}
           </p>
-          <p>
-            <strong>Backend:</strong> http://localhost:8001 (Django)
+          <p className="status-item">
+            <span className="status-label">Backend:</span> http://localhost:8001 (Django)
           </p>
-          <p>
-            <strong>API:</strong> http://localhost:8003 (.NET)
+          <p className="status-item">
+            <span className="status-label">API:</span> http://localhost:8003 (.NET)
           </p>
         </div>
 
         {/* Error Display */}
         {this.state.error && (
-          <div
-            style={{
-              padding: '15px',
-              backgroundColor: '#ffebee',
-              borderRadius: '5px',
-              borderLeft: '4px solid #f44336',
-              marginBottom: '20px',
-            }}
-          >
-            <h2 style={{ fontSize: '18px', marginTop: '0', color: '#c62828' }}>Error</h2>
-            <p style={{ margin: '0', color: '#c62828' }}>{this.state.error}</p>
+          <div className="panel error-panel">
+            <h2 className="error-title">Error</h2>
+            <p className="error-message">{this.state.error}</p>
           </div>
         )}
 
         {/* Debug Info */}
         {this.state.lastMessage && (
-          <div
-            style={{
-              padding: '15px',
-              backgroundColor: '#e3f2fd',
-              borderRadius: '5px',
-              borderLeft: '4px solid #2196f3',
-              marginBottom: '20px',
-            }}
-          >
-            <h2 style={{ fontSize: '18px', marginTop: '0' }}>Last Interaction</h2>
-            <p>
-              <strong>User:</strong> {this.state.lastMessage}
-            </p>
+          <div className="panel interaction-panel">
+            <h2 className="panel-title">Last Interaction</h2>
+            <div className="interaction-item">
+              <span className="interaction-label">User:</span>
+              <div className="interaction-text">{this.state.lastMessage}</div>
+            </div>
             {this.state.lastResponse && (
-              <p>
-                <strong>Bot:</strong> {this.state.lastResponse}
-              </p>
+              <div className="interaction-item">
+                <span className="interaction-label">Bot:</span>
+                <div className="interaction-text">{this.state.lastResponse}</div>
+              </div>
             )}
           </div>
         )}
 
         {/* About */}
-        <div
-          style={{
-            padding: '15px',
-            backgroundColor: '#f5f5f5',
-            borderRadius: '5px',
-          }}
-        >
-          <h2 style={{ fontSize: '18px', marginTop: '0' }}>About This POC</h2>
-          <p>
+        <div className="panel about-panel">
+          <h2 className="panel-title">About This POC</h2>
+          <p className="about-text">
             This proof-of-concept demonstrates the iComply chat widget integration with React
             0.14.9. The widget should appear in the bottom-right corner. Try asking a question about
             dental compliance!
           </p>
-          <p>
-            <strong>Architecture:</strong> React Frontend → Django Backend → .NET ChatBotAPI
+          <p className="about-text about-architecture">
+            Architecture: React Frontend → Django Backend → .NET ChatBotAPI
           </p>
         </div>
       </div>
