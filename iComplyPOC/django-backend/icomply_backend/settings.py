@@ -150,6 +150,70 @@ REST_FRAMEWORK = {
     ],
 }
 
+# JWT Authentication Configuration (Placeholder for future implementation)
+# Uncomment and configure when adding authentication
+# JWT_SETTINGS = {
+#     # JWT secret key - MUST be stored in environment variable, never commit to git
+#     # Generate a secure random key: python -c "import secrets; print(secrets.token_hex(32))"
+#     'SECRET_KEY': os.environ.get('JWT_SECRET_KEY', '<generate-secure-random-key>'),
+#     
+#     # Algorithm used to sign JWT tokens (HS256 for symmetric, RS256 for asymmetric)
+#     'ALGORITHM': 'HS256',
+#     
+#     # Token issuer (identifies who created the token)
+#     'ISSUER': os.environ.get('JWT_ISSUER', 'icomply-backend'),
+#     
+#     # Token audience (identifies who the token is intended for)
+#     'AUDIENCE': os.environ.get('JWT_AUDIENCE', 'icomply-api'),
+#     
+#     # Token expiration time in seconds (3600 = 1 hour)
+#     'EXPIRATION_SECONDS': int(os.environ.get('JWT_EXPIRATION', 3600)),
+#     
+#     # Refresh token expiration time in seconds (604800 = 7 days)
+#     'REFRESH_EXPIRATION_SECONDS': int(os.environ.get('JWT_REFRESH_EXPIRATION', 604800)),
+#     
+#     # Claim name for tenant ID in JWT payload
+#     'TENANT_ID_CLAIM': 'tenant_id',
+#     
+#     # Claim name for user ID in JWT payload
+#     'USER_ID_CLAIM': 'user_id',
+#     
+#     # Claim name for user roles in JWT payload
+#     'ROLES_CLAIM': 'roles'
+# }
+
+# Azure AD B2C Configuration (Placeholder for future Azure AD integration)
+# Uncomment and configure when integrating with Azure AD B2C
+# AZURE_AD_B2C = {
+#     # Azure AD B2C tenant name (e.g., "icomply")
+#     'TENANT_NAME': os.environ.get('AZURE_B2C_TENANT_NAME', '<your-tenant-name>'),
+#     
+#     # Azure AD B2C tenant ID (GUID)
+#     'TENANT_ID': os.environ.get('AZURE_B2C_TENANT_ID', '<your-tenant-id>'),
+#     
+#     # Sign-in user flow name (e.g., "B2C_1_signin")
+#     'SIGNIN_USER_FLOW': os.environ.get('AZURE_B2C_SIGNIN_FLOW', 'B2C_1_signin'),
+#     
+#     # Sign-up/sign-in user flow name (e.g., "B2C_1_signup_signin")
+#     'SIGNUP_SIGNIN_USER_FLOW': os.environ.get('AZURE_B2C_SIGNUP_SIGNIN_FLOW', 'B2C_1_signup_signin'),
+#     
+#     # Application (client) ID from Azure Portal
+#     'CLIENT_ID': os.environ.get('AZURE_B2C_CLIENT_ID', '<your-client-id>'),
+#     
+#     # Client secret (MUST be stored in environment variable or Key Vault)
+#     'CLIENT_SECRET': os.environ.get('AZURE_B2C_CLIENT_SECRET', '<your-client-secret>'),
+#     
+#     # Redirect URI after successful authentication
+#     'REDIRECT_URI': os.environ.get('AZURE_B2C_REDIRECT_URI', 'http://localhost:8082/auth/callback'),
+#     
+#     # Token validation endpoint
+#     'JWKS_URI': f"https://{os.environ.get('AZURE_B2C_TENANT_NAME', '<your-tenant-name>')}.b2clogin.com/{os.environ.get('AZURE_B2C_TENANT_NAME', '<your-tenant-name>')}.onmicrosoft.com/{os.environ.get('AZURE_B2C_SIGNIN_FLOW', 'B2C_1_signin')}/discovery/v2.0/keys"
+# }
+
+# .NET API Configuration
+# URL of the .NET ChatBotAPI backend
+DOTNET_API_URL = os.environ.get('DOTNET_API_URL', 'http://dotnet-api:8003')
+
 # Logging Configuration
 LOGGING = {
     'version': 1,

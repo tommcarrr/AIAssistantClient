@@ -712,23 +712,37 @@ Exit Criteria: Document explains how to replace mock responses.
 
 Goal: Config structure ready for Azure services.
 Exit Criteria: Config files have placeholders for Azure settings.
-**Status:** Not Started
+**Status:** ✅ Complete
+
+**Implementation Notes:**
+- Added comprehensive Azure configuration placeholders to .NET appsettings.json:
+  - AzureSearch: ServiceName, IndexName, ApiKey (with Key Vault reference comment)
+  - AzureOpenAI: Endpoint, ApiKey, DeploymentName, EmbeddingDeploymentName, MaxTokens, Temperature
+  - AzureKeyVault: VaultUri, UseManagedIdentity
+  - ResponseGenerator: Type (Mock/Azure), EnableCaching, CacheExpirationMinutes
+- Added JWT and Azure AD B2C configuration placeholders to Django settings.py:
+  - JWT_SETTINGS: SECRET_KEY, ALGORITHM, ISSUER, AUDIENCE, token expiration settings
+  - AZURE_AD_B2C: tenant info, client credentials, user flows, JWKS_URI
+  - All commented out (ready to uncomment when implementing auth)
+- Added DOTNET_API_URL to Django settings with environment variable support
+- All sensitive values use placeholders with instructions to use environment variables or Key Vault
+- Added detailed comments explaining each configuration value
 
 **Tasks:**
-- Add Azure Search config placeholders to .NET appsettings.json
-  - SearchServiceName
-  - SearchIndexName
-  - SearchApiKey (use KeyVault reference)
-- Add Azure OpenAI config placeholders
-  - OpenAIEndpoint
-  - OpenAIApiKey (use KeyVault reference)
-  - DeploymentName
-- Add JWT config placeholders to Django settings
-  - JWT_SECRET (environment variable)
-  - JWT_ALGORITHM
-  - TOKEN_ISSUER
-- Add comments explaining each config value
-- Verify: Config structure is clear
+- Add Azure Search config placeholders to .NET appsettings.json ✅
+  - SearchServiceName ✅
+  - SearchIndexName ✅
+  - SearchApiKey (use KeyVault reference) ✅
+- Add Azure OpenAI config placeholders ✅
+  - OpenAIEndpoint ✅
+  - OpenAIApiKey (use KeyVault reference) ✅
+  - DeploymentName ✅
+- Add JWT config placeholders to Django settings ✅
+  - JWT_SECRET (environment variable) ✅
+  - JWT_ALGORITHM ✅
+  - TOKEN_ISSUER ✅
+- Add comments explaining each config value ✅
+- Verify: Config structure is clear ✅
 
 ### FUTURE-6.3 – Create interface for response generation
 
