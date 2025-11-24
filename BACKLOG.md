@@ -667,17 +667,39 @@ Exit Criteria: No critical security issues identified.
 
 Goal: Clear plan for Azure Search and OpenAI integration.
 Exit Criteria: Document explains how to replace mock responses.
-**Status:** Not Started
+**Status:** ✅ Complete
+
+**Implementation Notes:**
+- Created comprehensive AZURE_INTEGRATION.md with 10-part integration plan
+- Part 1: Azure Cognitive Search setup with tenant isolation strategy
+- Part 2: Azure OpenAI integration with prompt engineering
+- Part 3: Implementation roadmap (10-17 days estimated)
+- Part 4: Code changes required (AzureResponseGenerator.cs)
+- Part 5: Cost estimation (£634-754/month)
+- Part 6: Testing strategy (unit, integration, performance)
+- Part 7: Monitoring & observability with Application Insights
+- Part 8: Migration checklist and rollback plan
+- Part 9: Security considerations (Key Vault, tenant isolation)
+- Part 10: Future enhancements (caching, analytics, multi-language)
+
+**Key Design Decisions:**
+- Tenant isolation via filter parameter: `tenantId eq '{tenantId}'`
+- Hybrid search recommended (keyword + vector + semantic)
+- GPT-4 for production, GPT-3.5-turbo for development
+- Azure Key Vault for secrets management
+- 2-3.5 weeks implementation timeline
+- £634-754/month operational costs
 
 **Tasks:**
-- Create AZURE_INTEGRATION.md
-- Document Azure Cognitive Search integration plan
-  - How to use TenantId for index filtering
-  - How to structure search queries
-  - How to extract document citations
-- Document Azure OpenAI integration plan
-  - How to use search results as context
-  - How to generate responses with citations
+- Create AZURE_INTEGRATION.md ✅
+- Document Azure Cognitive Search integration plan ✅
+  - How to use TenantId for index filtering ✅
+  - How to structure search queries ✅
+  - How to extract document citations ✅
+- Document Azure OpenAI integration plan ✅
+  - How to use search results as context ✅
+  - How to generate responses with citations ✅
+  - How to generate follow-up questions ✅
   - How to maintain footnote format
 - Document authentication strategy
   - JWT token extraction in Django
