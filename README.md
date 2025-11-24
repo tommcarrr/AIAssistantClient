@@ -169,6 +169,21 @@ A React application demonstrating widget integration and API usage.
 - **Tech Stack:** React 18, TypeScript 5.3, Vite 5.0
 - **Features:** Control panel, event logging, mock backend simulation
 
+### iComply POC
+
+A proof-of-concept implementation demonstrating the chat widget integrated with a full-stack application using .NET 8, Django 5.1.5, and React 0.14.9.
+
+- **Location:** `iComplyPOC/`
+- **Architecture:** React 0.14.9 Frontend → Django Backend → .NET 8 ChatBotAPI
+- **Services:**
+  - `.NET API` (Port 8003): Core response generation service
+  - `Django Backend` (Port 8001): Middleware proxy with CORS handling
+  - `React Frontend` (Port 8082): Legacy React integration demo
+- **Documentation:**
+  - `.NET API`: `iComplyPOC/dotnet-api/README.md`
+  - `Django Backend`: `iComplyPOC/django-backend/README.md`
+  - `Frontend`: `iComplyPOC/frontend/README.md`
+
 ## Quality Standards
 
 All code in this repository follows strict quality standards defined in `CONSTITUTION.md`:
@@ -200,15 +215,48 @@ Work is tracked in `BACKLOG.md` with tasks organized by epic. Each task includes
 
 ## Docker Compose Setup
 
-A complete Docker Compose configuration is available for testing the full system:
+A complete Docker Compose configuration is available for running all services:
+
+### Widget and Sample App
 
 ```bash
-# Start widget CDN and sample app
-docker-compose up -d
+# Start widget CDN and sample app only
+docker-compose up -d widget-cdn sample-app
 
 # Widget CDN: http://localhost:9080
 # Sample App: http://localhost:3000
 ```
+
+### iComply POC (Full Stack)
+
+```bash
+# Start all iComply POC services
+docker-compose up -d dotnet-api django-backend icomply-frontend
+
+# .NET API: http://localhost:8003
+# Django Backend: http://localhost:8001
+# React Frontend: http://localhost:8082
+```
+
+### All Services
+
+```bash
+# Start everything
+docker-compose up -d --build
+
+# All services will start with health checks and proper dependency ordering
+```
+
+**Service Dependency Chain:**
+- `dotnet-api` → `django-backend` → `icomply-frontend`
+- `widget-cdn` → `sample-app`
+
+**Health Checks:**
+All services include health checks for reliable orchestration:
+- .NET API: `http://localhost:8003/health`
+- Django: `http://localhost:8001/api/health/`
+- Frontend: `http://localhost:8082/health`
+- Widget CDN: `http://localhost:9080/health`
 
 See `DOCKER.md` for complete Docker setup documentation.
 

@@ -1,4 +1,69 @@
 services:
+  # .NET ChatBotAPI - Core response generation service
+  dotnet-api:
+    build:
+      context: ./iComplyPOC/dotnet-api
+      dockerfile: Dockerfile
+    container_name: icomply-dotnet-api
+    ports:
+      - "8003:8003"
+    networks:
+      - chatbot-network
+    environment:
+      - ASPNETCORE_URLS=http://+:8003
+      - ASPNETCORE_ENVIRONMENT=Development
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Django Backend - Middleware proxy service
+  django-backend:
+    build:
+      context: ./iComplyPOC/django-backend
+      dockerfile: Dockerfile
+    container_name: icomply-django-backend
+    ports:
+      - "8001:8001"
+    networks:
+      - chatbot-network
+    depends_on:
+      dotnet-api:
+        condition: service_healthy
+    environment:
+      - DOTNET_API_URL=http://dotnet-api:8003
+      - ALLOWED_ORIGINS=http://localhost:8082,http://icomply-frontend:8082
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # React Frontend - User interface
+  icomply-frontend:
+    build:
+      context: ./iComplyPOC/frontend
+      dockerfile: Dockerfile
+    container_name: icomply-frontend
+    ports:
+      - "8082:8082"
+    networks:
+      - chatbot-network
+    depends_on:
+      django-backend:
+        condition: service_healthy
+    environment:
+      - DJANGO_API_URL=http://django-backend:8001
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
   # Widget CDN - NGINX serving the built widget files
   widget-cdn:
     build:
