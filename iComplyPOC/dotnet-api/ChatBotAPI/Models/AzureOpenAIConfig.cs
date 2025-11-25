@@ -23,6 +23,12 @@ public class AzureOpenAIConfig
     public required string DeploymentName { get; set; }
 
     /// <summary>
+    /// Name of the deployed model to use for search term extraction.
+    /// If not specified, uses DeploymentName.
+    /// </summary>
+    public string? ExtractionModelDeploymentName { get; set; }
+
+    /// <summary>
     /// Maximum number of tokens in the completion response.
     /// </summary>
     public int MaxTokens { get; set; } = 2000;

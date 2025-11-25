@@ -370,9 +370,14 @@ export class ChatWidget implements ChatWidgetAPI {
 
       this.handleUserMessage(message);
       input.value = '';
+      input.style.height = ''; // Remove inline height to use CSS default
     };
 
     sendBtn.addEventListener('click', sendMessage);
+
+    input.addEventListener('input', () => {
+      this.autoResizeTextarea(input);
+    });
 
     input.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -380,6 +385,15 @@ export class ChatWidget implements ChatWidgetAPI {
         sendMessage();
       }
     });
+  }
+
+  /**
+   * Auto-resize textarea based on content
+   */
+  private autoResizeTextarea(textarea: HTMLTextAreaElement): void {
+    textarea.style.height = 'auto'; // Reset to allow shrinking
+    const newHeight = Math.max(40, Math.min(textarea.scrollHeight, 120)); // Min 40px, Max 120px
+    textarea.style.height = `${newHeight}px`;
   }
 
   /**

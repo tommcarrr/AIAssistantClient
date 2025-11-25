@@ -530,7 +530,9 @@ export class DOMRenderer {
         flex-direction: column;
         gap: 8px;
         margin-top: 12px;
-        padding: 0;
+        padding-top: 12px;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 6px;
       }
       
       .chat-prompt-button {
@@ -618,8 +620,11 @@ export class DOMRenderer {
         font-size: 14px;
         font-family: inherit;
         resize: none;
-        max-height: 100px;
+        min-height: 25px;
+        max-height: 120px;
+        overflow-y: auto;
         outline: none;
+        line-height: 1.5;
       }
       
       .chat-widget-input:focus {

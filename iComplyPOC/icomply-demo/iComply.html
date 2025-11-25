@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html style="--eswButtonBottom: 10px; --eswButtonRight: 80px;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+ 
+  
+  
+  <title>iComply</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <link rel="icon" type="image/x-icon" href="https://icomply-static.agiliosoftware.io/static/images/brand/favicon.a28a38c0ef5a.png">
+  <link rel="stylesheet" href="./iComply_files/index.e61b14902af6.css" charset="utf-8">
+  <style>
+    /* Hide loading ellipsis and Pendo elements */
+    .loading-ellipsis-wrapper { display: none !important; }
+    ._pendo-badge { display: none !important; }
+    
+    /* Load local Open Sans fonts - override external CSS with correct paths */
+    @font-face {
+      font-family: 'Open Sans';
+      src: url('/static/fonts/opensans/OpenSans-Light-webfont.eot');
+      src: url('/static/fonts/opensans/OpenSans-Light-webfont.eot?#iefix') format('embedded-opentype'),
+           url('/static/fonts/opensans/OpenSans-Light-webfont.woff') format('woff'),
+           url('/static/fonts/opensans/OpenSans-Light-webfont.ttf') format('truetype'),
+           url('/static/fonts/opensans/OpenSans-Light-webfont.svg#open_sanslight') format('svg');
+      font-weight: 300;
+      font-style: normal;
+    }
+    
+    @font-face {
+      font-family: 'Open Sans';
+      src: url('/static/fonts/opensans/OpenSans-Regular-webfont.eot');
+      src: url('/static/fonts/opensans/OpenSans-Regular-webfont.eot?#iefix') format('embedded-opentype'),
+           url('/static/fonts/opensans/OpenSans-Regular-webfont.woff') format('woff'),
+           url('/static/fonts/opensans/OpenSans-Regular-webfont.ttf') format('truetype'),
+           url('/static/fonts/opensans/OpenSans-Regular-webfont.svg#open_sansregular') format('svg');
+      font-weight: 400;
+      font-style: normal;
+    }
+    
+    @font-face {
+      font-family: 'Open Sans';
+      src: url('/static/fonts/opensans/OpenSans-Semibold-webfont.eot');
+      src: url('/static/fonts/opensans/OpenSans-Semibold-webfont.eot?#iefix') format('embedded-opentype'),
+           url('/static/fonts/opensans/OpenSans-Semibold-webfont.woff') format('woff'),
+           url('/static/fonts/opensans/OpenSans-Semibold-webfont.ttf') format('truetype'),
+           url('/static/fonts/opensans/OpenSans-Semibold-webfont.svg#open_sanssemibold') format('svg');
+      font-weight: 600;
+      font-style: normal;
+    }
+    
+    @font-face {
+      font-family: 'Open Sans';
+      src: url('/static/fonts/opensans/OpenSans-Bold-webfont.eot');
+      src: url('/static/fonts/opensans/OpenSans-Bold-webfont.eot?#iefix') format('embedded-opentype'),
+           url('/static/fonts/opensans/OpenSans-Bold-webfont.woff') format('woff'),
+           url('/static/fonts/opensans/OpenSans-Bold-webfont.ttf') format('truetype'),
+           url('/static/fonts/opensans/OpenSans-Bold-webfont.svg#open_sansbold') format('svg');
+      font-weight: 700;
+      font-style: normal;
+    }
+    
+    @font-face {
+      font-family: 'OpenSansLight';
+      src: url('/static/fonts/opensans/OpenSans-Light-webfont.eot');
+      src: url('/static/fonts/opensans/OpenSans-Light-webfont.eot?#iefix') format('embedded-opentype'),
+           url('/static/fonts/opensans/OpenSans-Light-webfont.woff') format('woff'),
+           url('/static/fonts/opensans/OpenSans-Light-webfont.ttf') format('truetype'),
+           url('/static/fonts/opensans/OpenSans-Light-webfont.svg#open_sanslight') format('svg');
+      font-weight: 300;
+      font-style: normal;
+    }
+
+  </style>
+
+   
+
+ 
+<div id="app">
+	<div>
+		<span></span>
+		<div>
+			<div class="nav">
+				<div class="nav-logo">
+					<div class="wrapper relative">
+						<div class="row">
+							<span class="collapse-view-switcher pull-left pt-1-3 pl-1-3">
+								<div class="app-switcher-container pull-left">
+									<button class="app-switcher-button">
+										<img class="app-switcher-button-icon" src="./iComply_files/app-switcher-icon.svg" alt="icon for switching between apps">
+										</button>
+										<div>
+											<div class="app-switcher-modal-overlay"></div>
+											<div class="app-switcher-submenu">
+												<div class="app-switcher-submenu-items">
+													<div class="app-switcher-submenu-item-header">
+														<div class="app-switcher-submenu-item-header-logo">
+															<img src="./iComply_files/agilio-a.png" alt="agilio logo">
+															</div>
+															<div class="app-switcher-submenu-item-text">Agilio Apps</div>
+														</div>
+														<div class="app-switcher-submenu-item">
+															<a target="_blank" href="https://iteam-staging.agiliosoftware.com/" class="app-switcher-submenu-item-primary">
+																<div class="app-switcher-submenu-item-logo">
+																	<img src="./iComply_files/iteam.png" alt="iTeam logo">
+																	</div>
+																	<div class="app-switcher-submenu-item-text">Your virtual HR department</div>
+																</a>
+																<a target="_blank" href="https://agiliosoftware.com/dental/iteam/" class="app-switcher-submenu-item-learnmore">
+																	<span class="isvg loaded icon icon-fa icon-question-circle">
+																		<svg
+																			xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																			<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																			<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																		</svg>
+																	</span>
+																	<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																</a>
+															</div>
+															<div class="app-switcher-submenu-item">
+																<a target="_blank" href="https://iservice-staging.agiliosoftware.io/" class="app-switcher-submenu-item-primary">
+																	<div class="app-switcher-submenu-item-logo">
+																		<img src="./iComply_files/iservice.png" alt="iService logo">
+																		</div>
+																		<div class="app-switcher-submenu-item-text">Manage your dental assets with ease</div>
+																	</a>
+																	<a target="_blank" href="https://agiliosoftware.com/dental/iservice/" class="app-switcher-submenu-item-learnmore">
+																		<span class="isvg loaded icon icon-fa icon-question-circle">
+																			<svg
+																				xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																				<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																				<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																			</svg>
+																		</span>
+																		<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																	</a>
+																</div>
+																<div class="app-switcher-submenu-item">
+																	<a target="_blank" href="https://dental-ilearn.clarity-connect.co.uk/" class="app-switcher-submenu-item-primary">
+																		<div class="app-switcher-submenu-item-logo">
+																			<img src="./iComply_files/ilearn.png" alt="iLearn logo">
+																			</div>
+																			<div class="app-switcher-submenu-item-text">All your CPD in one place</div>
+																		</a>
+																		<a target="_blank" href="https://agiliosoftware.com/dental/ilearn/" class="app-switcher-submenu-item-learnmore">
+																			<span class="isvg loaded icon icon-fa icon-question-circle">
+																				<svg
+																					xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																					<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																					<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																				</svg>
+																			</span>
+																			<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																		</a>
+																	</div>
+																	<div class="app-switcher-submenu-item">
+																		<a target="_blank" href="https://iplan.agiliosoftware.io/" class="app-switcher-submenu-item-primary">
+																			<div class="app-switcher-submenu-item-logo">
+																				<img src="./iComply_files/iplan.png" alt="iPlan logo">
+																				</div>
+																				<div class="app-switcher-submenu-item-text">Dental plans with a difference</div>
+																			</a>
+																			<a target="_blank" href="https://agiliosoftware.com/dental/iplan/" class="app-switcher-submenu-item-learnmore">
+																				<span class="isvg loaded icon icon-fa icon-question-circle">
+																					<svg
+																						xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																						<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																						<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																					</svg>
+																				</span>
+																				<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																			</a>
+																		</div>
+																		<div class="app-switcher-submenu-item">
+																			<a target="_blank" href="https://agilio-dental-shop.ohso-staging.co.uk/" class="app-switcher-submenu-item-primary">
+																				<div class="app-switcher-submenu-item-logo">
+																					<img src="./iComply_files/ishop.png" alt="iShop logo">
+																					</div>
+																					<div class="app-switcher-submenu-item-text">For your compliance logbooks and consumables</div>
+																				</a>
+																			</div>
+																		</div>
+																	</div>
+																</div>
+															</div>
+														</span>
+														<span class="collapse-view-switcher pull-left pt-1-2 pl-1-2 collapsed">
+															<button class="view-switcher-button">
+																<span class="isvg loaded icon icon-fa icon-ellipsis-h-solid view-switcher-icon">
+																	<svg aria-hidden="true" data-prefix="fas" data-icon="ellipsis-h" class="svg-inline--fa fa-ellipsis-h fa-w-16"
+																		xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+																		<path fill="currentColor" d="M328 256c0 39.8-32.2 72-72 72s-72-32.2-72-72 32.2-72 72-72 72 32.2 72 72zm104-72c-39.8 0-72 32.2-72 72s32.2 72 72 72 72-32.2 72-72-32.2-72-72-72zm-352 0c-39.8 0-72 32.2-72 72s32.2 72 72 72 72-32.2 72-72-32.2-72-72-72z"></path>
+																	</svg>
+																</span>
+															</button>
+														</span>
+														<span class="collapse-search pull-left pt-1-2 pl-1-2 collapsed">
+															<button class="search-button">
+																<span class="isvg loaded icon icon-fa icon-search search-button-icon">
+																	<!--?xml version="1.0"?-->
+																	<svg
+																		xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+																		<path fill="#444" d="m27.2 18.6q0-4.2-2.9-7.1t-7.1-2.9-7 2.9-3 7.1 2.9 7 7.1 3 7.1-3 2.9-7z m11.4 18.5q0 1.2-0.8 2.1t-2 0.8q-1.2 0-2-0.8l-7.7-7.7q-4 2.8-8.9 2.8-3.2 0-6.1-1.3t-5-3.3-3.4-5-1.2-6.1 1.2-6.1 3.4-5.1 5-3.3 6.1-1.2 6.1 1.2 5 3.3 3.4 5.1 1.2 6.1q0 4.9-2.7 8.9l7.6 7.6q0.8 0.9 0.8 2z"></path>
+																	</svg>
+																</span>
+															</button>
+														</span>
+														<div class="brand-container">
+															<div class="app-switcher-container pull-left">
+																<button class="app-switcher-button">
+																	<img class="app-switcher-button-icon" src="./iComply_files/app-switcher-icon.svg" alt="icon for switching between apps">
+																	</button>
+																	<div>
+																		<div class="app-switcher-modal-overlay"></div>
+																		<div class="app-switcher-submenu">
+																			<div class="app-switcher-submenu-items">
+																				<div class="app-switcher-submenu-item-header">
+																					<div class="app-switcher-submenu-item-header-logo">
+																						<img src="./iComply_files/agilio-a.png" alt="agilio logo">
+																						</div>
+																						<div class="app-switcher-submenu-item-text">Agilio Apps</div>
+																					</div>
+																					<div class="app-switcher-submenu-item">
+																						<a target="_blank" href="https://iteam-staging.agiliosoftware.com/" class="app-switcher-submenu-item-primary">
+																							<div class="app-switcher-submenu-item-logo">
+																								<img src="./iComply_files/iteam.png" alt="iTeam logo">
+																								</div>
+																								<div class="app-switcher-submenu-item-text">Your virtual HR department</div>
+																							</a>
+																							<a target="_blank" href="https://agiliosoftware.com/dental/iteam/" class="app-switcher-submenu-item-learnmore">
+																								<span class="isvg loaded icon icon-fa icon-question-circle">
+																									<svg
+																										xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																										<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																										<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																									</svg>
+																								</span>
+																								<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																							</a>
+																						</div>
+																						<div class="app-switcher-submenu-item">
+																							<a target="_blank" href="https://iservice-staging.agiliosoftware.io/" class="app-switcher-submenu-item-primary">
+																								<div class="app-switcher-submenu-item-logo">
+																									<img src="./iComply_files/iservice.png" alt="iService logo">
+																									</div>
+																									<div class="app-switcher-submenu-item-text">Manage your dental assets with ease</div>
+																								</a>
+																								<a target="_blank" href="https://agiliosoftware.com/dental/iservice/" class="app-switcher-submenu-item-learnmore">
+																									<span class="isvg loaded icon icon-fa icon-question-circle">
+																										<svg
+																											xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																											<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																											<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																										</svg>
+																									</span>
+																									<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																								</a>
+																							</div>
+																							<div class="app-switcher-submenu-item">
+																								<a target="_blank" href="https://dental-ilearn.clarity-connect.co.uk/" class="app-switcher-submenu-item-primary">
+																									<div class="app-switcher-submenu-item-logo">
+																										<img src="./iComply_files/ilearn.png" alt="iLearn logo">
+																										</div>
+																										<div class="app-switcher-submenu-item-text">All your CPD in one place</div>
+																									</a>
+																									<a target="_blank" href="https://agiliosoftware.com/dental/ilearn/" class="app-switcher-submenu-item-learnmore">
+																										<span class="isvg loaded icon icon-fa icon-question-circle">
+																											<svg
+																												xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																												<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																												<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																											</svg>
+																										</span>
+																										<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																									</a>
+																								</div>
+																								<div class="app-switcher-submenu-item">
+																									<a target="_blank" href="https://iplan.agiliosoftware.io/" class="app-switcher-submenu-item-primary">
+																										<div class="app-switcher-submenu-item-logo">
+																											<img src="./iComply_files/iplan.png" alt="iPlan logo">
+																											</div>
+																											<div class="app-switcher-submenu-item-text">Dental plans with a difference</div>
+																										</a>
+																										<a target="_blank" href="https://agiliosoftware.com/dental/iplan/" class="app-switcher-submenu-item-learnmore">
+																											<span class="isvg loaded icon icon-fa icon-question-circle">
+																												<svg
+																													xmlns="http://www.w3.org/2000/svg" height="40" width="40" viewBox="0 0 512 512">
+																													<!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. -->
+																													<path d="M504 256c0 136.997-111.043 248-248 248S8 392.997 8 256C8 119.083 119.043 8 256 8s248 111.083 248 248zM262.655 90c-54.497 0-89.255 22.957-116.549 63.758-3.536 5.286-2.353 12.415 2.715 16.258l34.699 26.31c5.205 3.947 12.621 3.008 16.665-2.122 17.864-22.658 30.113-35.797 57.303-35.797 20.429 0 45.698 13.148 45.698 32.958 0 14.976-12.363 22.667-32.534 33.976C247.128 238.528 216 254.941 216 296v4c0 6.627 5.373 12 12 12h56c6.627 0 12-5.373 12-12v-1.333c0-28.462 83.186-29.647 83.186-106.667 0-58.002-60.165-102-116.531-102zM256 338c-25.365 0-46 20.635-46 46 0 25.364 20.635 46 46 46s46-20.636 46-46c0-25.365-20.635-46-46-46z"></path>
+																												</svg>
+																											</span>
+																											<div class="app-switcher-submenu-item-learnmore-text">Learn more</div>
+																										</a>
+																									</div>
+																									<div class="app-switcher-submenu-item">
+																										<a target="_blank" href="https://agilio-dental-shop.ohso-staging.co.uk/" class="app-switcher-submenu-item-primary">
+																											<div class="app-switcher-submenu-item-logo">
+																												<img src="./iComply_files/ishop.png" alt="iShop logo">
+																												</div>
+																												<div class="app-switcher-submenu-item-text">For your compliance logbooks and consumables</div>
+																											</a>
+																										</div>
+																									</div>
+																								</div>
+																							</div>
+																						</div>
+																						<a class="brand" href="https://icomply.agiliosoftware.io/page/dashboard/">
+																							<img src="./iComply_files/logo-color.f187491adccf.svg" class="brand-logo ml-1">
+																								<img src="./iComply_files/logo-color.f187491adccf.svg" class="brand-logo-mobile left">
+																								</a>
+																							</div>
+																							<span class="collapse-nav pull-right pr-1 pt-1-2 collapsed">
+																								<button class="nav-menu-button" tabindex="0">
+																									<span>
+																										<span>Menu</span>
+																										<span aria-hidden="true" class="nav-menu-button-indicator open">☰</span>
+																									</span>
+																								</button>
+																							</span>
+																						</div>
+																					</div>
+																				</div>
+																				<div class="nav-strip">
+																					<div class="wrapper relative">
+																						<div class="row" data-dashlane-rid="c107c93aed3cda39">
+																							<span class="collapse collapsed">
+																								<div class="nav-strip-content">
+																									<div>
+																										<div class="nav-logged-in-as">
+																											<div class="username">
+																												<span>A. User</span>
+																												<span class="isvg loaded icon icon-fa icon-caret-down icon-position-right-small small-icon gray-icon">
+																													<svg
+																														xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+																														<path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path>
+																													</svg>
+																												</span>
+																											</div>
+																											<div class="usertype">iComply Admin</div>
+																											<div class="dropdown" style="visibility:hidden;">
+																												<div>
+																													<a class="" href="https://icomply.agiliosoftware.io/page/profile/">My Account</a>
+																												</div>
+																												<div>
+																													<a>Log out</a>
+																												</div>
+																											</div>
+																										</div>
+																									</div>
+																									<div class="nav-currently-viewing">
+																										<select class="nav-switcher" data-dashlane-rid="364ba250b849e695">
+																											<option selected="" value="1f2cf4cd-99a2-41a0-8e9f-9530b482c7d9">Acme Dental Solutions</option>
+																											<option value="c03fb28b-7aa0-4529-964e-c5d492b8126f">Orion Dental Services</option>
+																											<option value="065b3148-2920-4df5-afbe-8eb7b92cc618">Redwood Dental Partners</option>
+																										</select>
+																									</div>
+																								</div>
+																							</span>
+																							<div class="nav-strip-search nav-strip-search desktop">
+																								<div tabindex="false" class="nav-search-box-container" data-dashlane-rid="89cbf13da394cc79">
+																									<input type="text" name="search-box" placeholder="Search iComply" class="nav-search-box" value="" data-dashlane-rid="a94a615180f9e9ca">
+																									</div>
+																								</div>
+																							</div>
+																						</div>
+																					</div>
+																					<div class="nav-links">
+																						<div class="wrapper">
+																							<div class="row">
+																								<nav class="nav-primary col-1">
+																									<span class="collapse collapsed">
+																										<ul>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/dashboard/">
+																													<span>Dashboard</span>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/calendar/">
+																													<span>Calendar</span>
+																													<div class="nav-primary-notification">1</div>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/tasks/">
+																													<span>Tasks</span>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link active" href="https://icomply.agiliosoftware.io/page/documents/">
+																													<span>Documents</span>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/reports/">
+																													<span>Reports</span>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/practices/1f2cf4cd-99a2-41a0-8e9f-9530b482c7d9/">
+																													<span>Practice</span>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/myteam/">
+																													<span>My Team</span>
+																												</a>
+																											</li>
+																											<li class="tab">
+																												<a class="nav-primary-link" href="https://icomply.agiliosoftware.io/page/help/">
+																													<span>Help</span>
+																													<span class="isvg loaded icon icon-fa icon-comments white-icon title ml-1">
+																														<!--?xml version="1.0"?-->
+																														<svg
+																															xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+																															<path fill="#444" d="m31.4 17.1q0 3.1-2.1 5.8t-5.7 4.1-7.9 1.6q-1.9 0-3.9-0.4-2.8 2-6.2 2.9-0.8 0.2-1.9 0.3h-0.1q-0.3 0-0.5-0.2t-0.2-0.4q0-0.1 0-0.2t0-0.1 0-0.1l0.1-0.2 0-0.1 0.1-0.1 0.1-0.1 0.1-0.1q0.1-0.1 0.5-0.6t0.6-0.6 0.5-0.7 0.6-0.8 0.4-1q-2.7-1.6-4.3-4t-1.6-5q0-3.1 2.1-5.7t5.7-4.2 7.9-1.5 7.9 1.5 5.7 4.2 2.1 5.7z m8.6 5.8q0 2.6-1.6 5t-4.3 3.9q0.2 0.5 0.4 1t0.6 0.8 0.5 0.7 0.6 0.7 0.5 0.5q0 0 0.1 0.1t0.1 0.1 0.1 0.1 0 0.2l0.1 0.1 0 0.1 0 0.1 0 0.2q0 0.3-0.3 0.5t-0.5 0.1q-1.1-0.1-1.9-0.3-3.4-0.9-6.2-2.9-2 0.4-3.9 0.4-6.1 0-10.6-3 1.3 0.1 2 0.1 3.6 0 6.9-1t5.9-2.9q2.8-2 4.3-4.7t1.5-5.7q0-1.7-0.5-3.4 2.9 1.6 4.5 4t1.7 5.2z"></path>
+																														</svg>
+																													</span>
+																												</a>
+																											</li>
+																										</ul>
+																									</span>
+																								</nav>
+																							</div>
+																						</div>
+																					</div>
+																				</div>
+																				<div class="wrapper mb-2">
+																					<div class="row">
+																						<span>
+																							<div class="wrapper">
+																								<button class="back-link">&lt; Back</button>
+																								<div>
+																									<div class="row">
+																										<div>
+																											<div class="col-2-3">
+																												<div>
+																													<h2>
+																														<span id="document-title">Health and Safety</span>
+																														<span></span>
+																														<span>
+																															<span class="heading-version">
+																																<span id="metadata-version">v7</span>
+																															</span>
+																															<span></span>
+																															<span class="heading-date">
+																																<span>(</span>
+																																<span id="metadata-date">10th Dec 2019</span>
+																																<span>)</span>
+																															</span>
+																														</span>
+																														<div class="inline">
+																															<span title="Policy: These are policies, procedures and occasionally risk assessments where the practice overwrites the previous version when editing and does not need to make or retain copies. iComply tells you when Agilio has released an updated version to adopt.">
+																																<span class="isvg loaded icon icon-fa icon-file-text-o inline-icon icon-position-right">
+																																	<!--?xml version="1.0"?-->
+																																	<svg
+																																		xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+																																		<path fill="#444" d="m35.8 8.5q0.6 0.6 1 1.7t0.5 1.9v25.8q0 0.8-0.6 1.5t-1.6 0.6h-30q-0.9 0-1.5-0.6t-0.6-1.5v-35.8q0-0.8 0.6-1.5t1.5-0.6h20q0.9 0 2 0.4t1.7 1.1z m-9.9-5.5v8.4h8.4q-0.3-0.6-0.5-0.9l-7-7q-0.3-0.2-0.9-0.5z m8.5 34.1v-22.8h-9.3q-0.9 0-1.5-0.6t-0.6-1.6v-9.2h-17.1v34.2h28.5z m-22.8-19.2q0-0.4 0.2-0.6t0.5-0.2h15.7q0.3 0 0.5 0.2t0.2 0.6v1.4q0 0.3-0.2 0.5t-0.5 0.2h-15.7q-0.3 0-0.5-0.2t-0.2-0.5v-1.4z m16.4 5q0.3 0 0.5 0.2t0.2 0.5v1.4q0 0.3-0.2 0.5t-0.5 0.2h-15.7q-0.3 0-0.5-0.2t-0.2-0.5v-1.4q0-0.3 0.2-0.5t0.5-0.2h15.7z m0 5.7q0.3 0 0.5 0.2t0.2 0.5v1.4q0 0.3-0.2 0.5t-0.5 0.2h-15.7q-0.3 0-0.5-0.2t-0.2-0.5v-1.4q0-0.3 0.2-0.5t0.5-0.2h15.7z"></path>
+																																	</svg>
+																																</span>
+																															</span>
+																														</div>
+																													</h2>
+																												</div>
+																												<table class="mt-1-2 mb-1-2">
+																													<tbody>
+																														<tr>
+																															<td>
+																																<span class="grey">
+																																	<span>Category:</span>
+																																	<span></span>
+																																</span>
+																																<b class="bold-text" id="metadata-category">Health and Safety Management</b>
+																															</td>
+																														</tr>
+																														<tr>
+																															<td>
+																																<span class="grey">
+																																	<span>Code:</span>
+																																	<span></span>
+																																</span>
+																																<b class="bold-text" id="metadata-code">M 250</b>
+																															</td>
+																														</tr>
+																														<tr>
+																															<td>
+																																<span class="grey">
+																																	<span>Folder:</span>
+																																	<span></span>
+																																</span>
+																																<b class="bold-text" id="metadata-folder">2</b>
+																															</td>
+																														</tr>
+																													</tbody>
+																												</table>
+																											</div>
+																											<div class="col-1-3">
+																												<div class="grey small-text">
+																													<p>Related to activities:</p>
+																													<div>
+																														<ul class="small-text list-no-indent">
+																															<li>
+																																<span title="No activity this cycle">Health and Safety Overview and Policy</span>
+																															</li>
+																														</ul>
+																													</div>
+																												</div>
+																											</div>
+																										</div>
+																									</div>
+																									<div class="loading-ellipsis-wrapper"></div>
+																									<div class="row">
+																										<div class="col-1 pull-left">
+																											<span>
+																												<button class="btn mr-1-2 btn-primary">Edit</button>
+																											</span>
+																											<div class="pull-right">
+																												<span>
+																													<span>
+																														<a class="btn btn-default indented ml-1-2">
+																															<span class="isvg loaded icon icon-fa icon-cloud-download button-icon">
+																																<!--?xml version="1.0"?-->
+																																<svg
+																																	xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+																																	<path fill="#444" d="m26.6 20.7q0-0.3-0.2-0.5t-0.5-0.2h-4.6v-7.3q0-0.3-0.2-0.5t-0.5-0.2h-4q-0.3 0-0.5 0.2t-0.2 0.5v7.3h-4.6q-0.3 0-0.5 0.2t-0.2 0.5q0 0.3 0.2 0.4l7.3 7.4q0.2 0.1 0.5 0.1t0.5-0.1l7.3-7.3q0.2-0.3 0.2-0.5z m13.3 4.6q0 3.3-2.4 5.7t-5.6 2.3h-22.6q-3.8 0-6.6-2.7t-2.7-6.6q0-2.7 1.5-5t3.9-3.4q-0.1-0.6-0.1-0.9 0-4.4 3.1-7.5t7.5-3.1q3.3 0 6 1.8t3.9 4.8q1.5-1.3 3.4-1.3 2.2 0 3.8 1.5t1.5 3.8q0 1.6-0.8 2.8 2.7 0.7 4.4 2.9t1.8 4.9z"></path>
+																																</svg>
+																															</span>
+																															<span>Generate PDF</span>
+																														</a>
+																													</span>
+																												</span>
+																											</div>
+																										</div>
+																									</div>
+																									<div class="row mt-1 mb-1 ml-0 mr-0 document-bg">
+																										<div class="col-1">
+																											<div class="document">
+																												<div class="document-content no-select">
+
+
+
+
+</div><div id="document-main-content" class="document-content no-select"><h1>Health and Safety CAT</h1>
+<p>Employers have a legal duty to manage health and safety risks in the workplace. The key duties are:</p>
+<ul>
+<li>Decide who will be in charge of H&amp;S at the practice and what source of external help you need, such as the CODE Management Modules</li>
+<li>Manage the risks at the practice</li>
+<li>Consult with the employees</li>
+<li>Provide training and information</li>
+<li>Provide the right workplace facilities</li>
+<li>Provide first aid arrangements and report certain injuries</li>
+<li class="wide-spacing">Display the Health and Safety law poster</li>
+</ul>
+<p><em>Who will be in charge?</em><br>Usually the practice manager is in charge of H&amp;S, but the principal will keep an eye on the activities. In <a href="http://www.icomply.cc/">iCOMPLY</a> it is recommended that there is an H&amp;S audit each year.</p>
+<p><em>Manage risks at the practice</em><br>Carry out a risk assessment to understand what, in at the practice, might cause harm to people and decide whether you are doing enough to prevent that harm. Once you have decided that, you need to identify and prioritise putting in place, appropriate and sensible control measures. You can read more about risk assessments later in this document.</p>
+<p><em>Consult with the team</em><br>You must consult with your employees and other team members about H&amp;S arrangements.&nbsp; They also have a responsibility to maintain a safe environment. In iCOMPLY this takes place at practice meetings.</p>
+<p><em>Provide training and information</em><br>The majority of the information is contained in the CODE modules listed below. Training is usually provided at practice meetings, or when required.</p>
+<p><em>Provide the right workplace facilities</em><br>The facilities include personal protective equipment, decontamination equipment and procedures, suitable equipment, testing and inspection etc.</p>
+<p><em>Provide first aid arrangements and report certain injuries</em><br>You must have adequate first-aid arrangements in your practice. Please refer to (M 256) for further information.</p>
+<p>You must also report and keep a record of certain injuries, incidents and cases of work-related disease. Keeping records will help you to identify patterns of accidents and injuries and will help in reviewing your risk assessment. Please refer to (M 252) and (M 252A) for further details.</p>
+<p><em>Display the Health and Safety law poster</em><br>The poster is available from <a href="http://books.hse.gov.uk/hse/public/home.jsf">HSE books.</a></p>
+<h4>Health and Safety Action Plan</h4>
+<p>There is an action plan with a comprehensive list of H&amp;S activities to help you set up compliance.<br>See (M 250A).</p>
+<p></p><div class="page"></div><p></p>
+<h4>Responsibilities of employees</h4>
+<p>The employee has legal duties to:</p>
+<ul>
+<li>Take reasonable care of their own health and safety and that of others who may be affected by what they may or may not do</li>
+<li>Co-operate with their employers on health and safety matters</li>
+<li>Correctly use items provided by the employer, including personal protective equipment, in accordance with training and instructions</li>
+<li class="wide-spacing">Not interfere with or misuse anything provided for their health, safety or welfare</li>
+</ul>
+<h4>Health and Safety Risk Assessment (M 250B)</h4>
+<p>To do a risk assessment, you need to understand what, in at the practice, might cause harm to people and decide whether you are doing enough to prevent that harm. The HSE website says:</p>
+<blockquote>“A risk assessment is simply a careful examination of what, in your work, could cause harm to people, so that you can weigh up whether you have taken enough precautions or should do more to prevent harm”</blockquote>
+<p>The law does not expect you to eliminate all risk, but you are required to protect people as far as is ‘reasonably practicable’. The risk assessment involves five steps, you can use form (M 250B):</p>
+<ol>
+<li class="wide-spacing">Identify the hazards</li>
+<li class="wide-spacing"><span style="font-size: 10pt;">Decide who might be harmed and how</span></li>
+<li class="wide-spacing"><span style="font-size: 10pt;">Evaluate the risks and decide on precautions</span></li>
+<li class="wide-spacing"><span style="font-size: 10pt;">Record your findings and implement them</span></li>
+<li class="wide-spacing"><span style="font-size: 10pt;">Review your assessment and update if necessary</span></li>
+</ol>
+<p>The risk assessment must be carried out by someone who is competent to identify risks. It could be the practice owner, the practice manager or a team member (who may require training) or suitably qualified external help. Read (M 250B) for clarification.</p>
+<p><strong>Steps to set up or review H&amp;S</strong></p>
+<ul>
+<li>Read this document</li>
+<li>Go through the action plan (M 250A) performing all actions including the risk assessments using form (M 250B)</li>
+<li>&nbsp;Implement or review all of the other areas of H&amp;S in the table below</li>
+<li>Consult with the team and provide training</li>
+<li class="wide-spacing">Review H&amp;S annually</li>
+</ul>
+<p style="padding-left: 30px;">Note <a href="http://www.icomply.cc/">iCOMPLY</a> can schedule all of these tasks for you in its calendar.</p>
+<p>If the need arises you can contact your local Health and Safety Executive to for advice or see the useful HSE websites: <a href="http://www.hse.gov.uk/simple-health-safety/index.htm">Health and Safety Made Simple</a> and <a href="http://www.hse.gov.uk/risk/index.htm">Risk Management in the Workplace</a>.</p>
+<p></p><div class="page"></div><p></p>
+<p>Additional CODE modules to meet Health and Safety requirements&nbsp;</p>
+<table style="width: 566px;">
+<tbody>
+<tr>
+<td style="width: 435.559px; text-align: center;"><span style="font-size: 10pt;"><strong>Subject</strong></span></td>
+<td style="width: 121.441px; text-align: center;"><span style="font-size: 10pt;"><strong>Module No</strong></span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Accident Reporting</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 252</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Asbestos Management</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 279</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Control of Substances Hazardous to Health (COSHH)</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 267</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Disaster Planning and Emergency Procedures</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 255</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Display Screen Equipment (VDUs )</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 272</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Equipment</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 271</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Fire Safety</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 266</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">First Aid Facilities</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 256</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Health Surveillance</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 267, M 275</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Human Issues (additional arrangements for pregnant, disabled and young people)</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 285, M 286, <br>M 287</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Infection Prevention and Control</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 257</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Inoculation Injury Procedures</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 257H</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Lasers</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 273</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Medical Emergencies</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 254</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Manual Handling</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 276</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Mercury Management</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 270</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Personal Protective Equipment</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 257B</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Prescription Drugs, the Storage and Dispensing of</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 268</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Pressure Vessels</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 274</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Radon</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 280</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Safe Use of X-rays</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 275</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Safety Signs</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 281</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Smoking</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 282</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Stress</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 283</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Training Record</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 222E</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Violence and Aggression at Work</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 284</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Waste</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 269</span></td>
+</tr>
+<tr>
+<td style="width: 435.559px;"><span style="font-size: 10pt;">Welfare Arrangements</span></td>
+<td style="width: 121.441px; text-align: center; vertical-align: top;"><span style="font-size: 10pt;">M 278</span></td>
+</tr>
+</tbody>
+</table>
+<p>&nbsp;</p>
+<h4>Further guidance and details are available form:</h4>
+<p>Health and Safety Made Simple <a href="http://www.hse.gov.uk/simple-health-safety/index.htm">www.hse.gov.uk/simple-health-safety/index.htm<br></a>Risk Management in the Workplace <a href="http://www.hse.gov.uk/risk/index.htm">www.hse.gov.uk/risk/index.htm<br></a>For details of your local HSE offices please visit <strong><a href="http://www.hse.gov.uk/contact/maps/index.htm">www.hse.gov.uk/contact/maps/index.htm</a></strong></p>
+<p>Health &amp; Safety Legislation is frequently updated and revised and thus it is recommended to subscribe to the HSE’s free information and updates service: <a href="http://www.hse.gov.uk/news/subscribe/index.htm">www.hse.gov.uk/news/subscribe/index.htm</a></p>
+<p>Health and Safety at Work etc. Act 1974<br>Health and Safety Information for Employees Regulations 1989 as amended 2009<br>Health and Safety (Consultation with Employees) Regulations 1996</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p class="disclaimer">Terms of use: CODE information in templates, modules and iComply is written in general terms and is believed to be based on the relevant legislation, regulations and good practice guidance. This information is indicative only and is intended as a guide for you to review and take particular professional advice to suit your circumstances. CODE is a trading name of the Confederation of Dental Employers Ltd and it licenses information to CODEplan Ltd. CODE and CODEplan do not accept any liability for any loss or claim that may arise from reliance on information provided. The use of this document indicates acceptance of these terms. ©CODE 2017.</p></div><div class="document-content no-select">
+
+
+<div class="footer-border pdf-footer">
+  
+    
+    <p>Last modified: 10 Dec 2019</p>
+  
+  <p class="pull-right">
+    Acme Dental Solutions, 10 main street, BN1 1AA
+  </p>
+  <br>
+  <p class="pull-right page-number">
+    M 250 – Health and Safety,
+    
+    Ver 7,
+      
+      Folder 2,
+  </p>
+</div>
+</div></div></div></div><div class="row pb-1"><div class="col-1"><span class="alert alert-info x-small-text"><p><span>Terms of use: Agilio Software is the registered trademark of Agilio
+Software BidCo Limited, registered at Unit 18, Jessops Riverside, 800
+Brightside Lane, Sheffield, England, S9 2RX, Company number 12242288. CODEplan
+Limited is part of the Agilio Software Group and iComply is a product of the
+Group. The information in templates, modules and iComply is written in general
+terms and is believed to be based on the relevant legislation, regulations and
+good practice guidance. This information is indicative only and is intended as
+a guide for you to review and take particular professional advice to suit your
+circumstances. Agilio Software and CODEplan do not accept any liability for any
+loss or claim that may arise from reliance on information provided. The use of
+this document indicates acceptance of these terms.</span><span> </span><span>© CODEplan </span><span>2025</span></p></span></div></div></div></div></span></div></div><div class="footer"><div class="wrapper"><div class="row display-flex"><div class="mr-1"><span>© </span><span>2025</span><span> |</span><span> </span><span>iComply is a trading name registered trademark of CODEplan
+Limited, part of the Agilio Software Group, registered at Unit 18, Jessops
+Riverside, 800 Brightside Lane, Sheffield, England, S9 2RX | Registered in
+England and Wales | Company Number: 03927086</span></div><select class="nav-switcher" data-dashlane-rid="7277dc6e92b4f76f"><option selected="" value="en">English</option><option value="nl">Nederlands</option></select></div></div></div></div></div></div>
+  
+
+  
+
+    <script id="template-variables" type="application/json">{"DENTAL": [["COMPLAINTS_MANAGER", "COMPLAINTS_MANAGER"], ["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["DATA_CONTROLLER", "DATA_CONTROLLER"], ["DECONTAMINATION_LEAD", "DECONTAMINATION_LEAD"], ["FIRE_SAFETY_MANAGER", "FIRE_SAFETY_MANAGER"], ["FIRST_AID_APPOINTED_PERSON_/_FIRST_AIDER", "FIRST_AID_APPOINTED_PERSON_/_FIRST_AIDER"], ["HEAD_DENTAL_NURSE", "HEAD_DENTAL_NURSE"], ["HEALTH_AND_SAFETY_MANAGER", "HEALTH_AND_SAFETY_MANAGER"], ["HUMAN_RESOURCES_MANAGER", "HUMAN_RESOURCES_MANAGER"], ["ICOMPLY_LEADER_(CLINICAL_GOVERNANCE_LEAD)", "ICOMPLY_LEADER_(CLINICAL_GOVERNANCE_LEAD)"], ["INFORMATION_GOVERNANCE_LEAD", "INFORMATION_GOVERNANCE_LEAD"], ["LEGAL_PERSON_-_PERSON_WITH_OVERALL_RESPONSIBILITIES_FOR_X-RAYS", "LEGAL_PERSON_-_PERSON_WITH_OVERALL_RESPONSIBILITIES_FOR_X-RAYS"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["NOMINATED_INDIVIDUAL", "NOMINATED_INDIVIDUAL"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_MANAGER", "PRACTICE_MANAGER"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_OWNER", "PRACTICE_OWNER"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["PROVIDER", "PROVIDER"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["RADIATION_PROTECTION_SUPERVISOR", "RADIATION_PROTECTION_SUPERVISOR"], ["REGISTERED_PERSON", "REGISTERED_PERSON"], ["SAFEGUARDING_LEAD", "SAFEGUARDING_LEAD"], ["SIGNIFICANT_EVENT_ANALYSIS_LEADER", "SIGNIFICANT_EVENT_ANALYSIS_LEADER"], ["TODAYS_DATE", "TODAYS_DATE"]], "GP": [["AFVL", "AFVL"], ["BI_LEAD", "BI_LEAD"], ["CALDICOTT_GUARDIAN", "CALDICOTT_GUARDIAN"], ["CLINICAL_PRACTICE_LEAD", "CLINICAL_PRACTICE_LEAD"], ["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["DPO", "DPO"], ["FTSU_GUARDIAN", "FTSU_GUARDIAN"], ["GOVERNACE_LEAD", "GOVERNACE_LEAD"], ["INFECTION_CONTROL_LEAD", "INFECTION_CONTROL_LEAD"], ["INFORMATION_ASSET_OWNER", "INFORMATION_ASSET_OWNER"], ["LEAD_ADMIN_ROLE", "LEAD_ADMIN_ROLE"], ["LEAD_PRACTICE_NURSE", "LEAD_PRACTICE_NURSE"], ["MEDICAL_DIRECTOR", "MEDICAL_DIRECTOR"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["SAFEGUARDING_ADULT_LEAD", "SAFEGUARDING_ADULT_LEAD"], ["SAFEGUARDING_CHILDREN_LEAD", "SAFEGUARDING_CHILDREN_LEAD"], ["SIRO", "SIRO"], ["TODAYS_DATE", "TODAYS_DATE"]], "MODALITY": [["AFVL", "AFVL"], ["BI_LEAD", "BI_LEAD"], ["CALDICOTT_GUARDIAN", "CALDICOTT_GUARDIAN"], ["CLINICAL_PRACTICE_LEAD", "CLINICAL_PRACTICE_LEAD"], ["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["DPO", "DPO"], ["FTSU_GUARDIAN", "FTSU_GUARDIAN"], ["GOVERNACE_LEAD", "GOVERNACE_LEAD"], ["INFECTION_CONTROL_LEAD", "INFECTION_CONTROL_LEAD"], ["INFORMATION_ASSET_OWNER", "INFORMATION_ASSET_OWNER"], ["LEAD_ADMIN_ROLE", "LEAD_ADMIN_ROLE"], ["LEAD_PRACTICE_NURSE", "LEAD_PRACTICE_NURSE"], ["MEDICAL_DIRECTOR", "MEDICAL_DIRECTOR"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["SAFEGUARDING_ADULT_LEAD", "SAFEGUARDING_ADULT_LEAD"], ["SAFEGUARDING_CHILDREN_LEAD", "SAFEGUARDING_CHILDREN_LEAD"], ["SIRO", "SIRO"], ["TODAYS_DATE", "TODAYS_DATE"]], "HOSPITAL": [["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["TODAYS_DATE", "TODAYS_DATE"]], "PHARMACY": [["COMPLAINTS_MANAGER", "COMPLAINTS_MANAGER"], ["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["HEALTH_AND_SAFETY_MANAGER", "HEALTH_AND_SAFETY_MANAGER"], ["HR_MANAGER", "HR_MANAGER"], ["INFORMATION_GOVERNANCE_LEAD", "INFORMATION_GOVERNANCE_LEAD"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["PHARMACY_MANAGER", "PHARMACY_MANAGER"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["SAFEGUARDING_LEAD", "SAFEGUARDING_LEAD"], ["SUPERINTENDENT_PHARMACIST", "SUPERINTENDENT_PHARMACIST"], ["TODAYS_DATE", "TODAYS_DATE"]], "VETERINARY": [["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["TODAYS_DATE", "TODAYS_DATE"]], "AGILIO_INTERNAL": [["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["TODAYS_DATE", "TODAYS_DATE"]], "PRIMARY_CARE_NETHERLANDS": [["BUILDING_MANAGEMENT", "BUILDING_MANAGEMENT"], ["CHRONIC_CARE", "CHRONIC_CARE"], ["CLEANING_HYGIENE_AND_INFECTION_PREVENTION", "CLEANING_HYGIENE_AND_INFECTION_PREVENTION"], ["COMPLIANCE_AGENCY", "COMPLIANCE_AGENCY"], ["EMPLOYEE_CERTIFICATION", "EMPLOYEE_CERTIFICATION"], ["EQUIPMENT_MANAGEMENT", "EQUIPMENT_MANAGEMENT"], ["FINANCIAL_MANAGEMENT", "FINANCIAL_MANAGEMENT"], ["HR_MANAGEMENT", "HR_MANAGEMENT"], ["ICT_AND_PRACTICE_AUTOMATION", "ICT_AND_PRACTICE_AUTOMATION"], ["INVENTORY_MANAGEMENT_AND_PURCHASING", "INVENTORY_MANAGEMENT_AND_PURCHASING"], ["MEDICAL_PHYSICS_EXPERT", "MEDICAL_PHYSICS_EXPERT"], ["NOTIFICATION_MANAGEMENT", "NOTIFICATION_MANAGEMENT"], ["OCCUPATIONAL_HEALTH_AND_SAFETY", "OCCUPATIONAL_HEALTH_AND_SAFETY"], ["POLICY_AND_ORGANIZATION", "POLICY_AND_ORGANIZATION"], ["PRACTICE_ADDRESS", "PRACTICE_ADDRESS"], ["PRACTICE_ADDRESS_LINE1", "PRACTICE_ADDRESS_LINE1"], ["PRACTICE_ADDRESS_LINE2", "PRACTICE_ADDRESS_LINE2"], ["PRACTICE_ADDRESS_LINE3", "PRACTICE_ADDRESS_LINE3"], ["PRACTICE_CITY", "PRACTICE_CITY"], ["PRACTICE_COUNTY", "PRACTICE_COUNTY"], ["PRACTICE_EMAIL_ADDRESS", "PRACTICE_EMAIL_ADDRESS"], ["PRACTICE_NAME", "PRACTICE_NAME"], ["PRACTICE_PHONE_NUMBER", "PRACTICE_PHONE_NUMBER"], ["PRACTICE_POSTCODE", "PRACTICE_POSTCODE"], ["PRACTICE_WEBSITE", "PRACTICE_WEBSITE"], ["PRACTICE_WEBSITE_ADDRESS", "PRACTICE_WEBSITE_ADDRESS"], ["PREVENTIVE_CARE", "PREVENTIVE_CARE"], ["QUALITY_MANAGEMENT", "QUALITY_MANAGEMENT"], ["RADIATION_PROTECTION_ADVISOR", "RADIATION_PROTECTION_ADVISOR"], ["SUPPLIER_SELECTION_AND_ASSESSMENT", "SUPPLIER_SELECTION_AND_ASSESSMENT"], ["TODAYS_DATE", "TODAYS_DATE"], ["TRAINING_AND_EDUCATION", "TRAINING_AND_EDUCATION"], ["VACCINATION_CAMPAIGNS", "VACCINATION_CAMPAIGNS"]]}</script>
+
+<script nonce="" type="text/javascript">
+  var TEMPLATE_VARIABLES = JSON.parse(document.getElementById('template-variables').textContent);
+</script>
+
+<script nonce="" type="text/javascript">
+  var STATIC_MANIFEST = JSON.parse(document.getElementById('static-manifest').textContent);
+</script>
+
+    <script type="text/javascript" nonce="">
+      var USER_PREFERRED_LANGUAGE = "en";
+      var CSRF_TOKEN = "6tvOsBdcA8LeEXgo4Dk6GUIDRMQnKakQbw9Us8OlfefXRuNb43LUuoNKRFy9Yiyd";  
+      var STATIC_URL = "https://icomply-static.agiliosoftware.io/static/";
+      var USER_ID = "a3adbbd5-9e62-4410-b639-998443922435";
+      var USER_AP_REFERENCE = "ZP55959226Y";
+      var USE_SSO_AUTH_SERVICE = true;
+      var SSO_AUTH_URL = "https://id.qa.sso.isodev.co.uk";
+      var SSO_CLIENT_ID =  "e4eefce6-95e0-46cb-9086-32ae184771c9";
+      var SSO_SOURCE_NAME =  "icomply";
+      var SITE_URL =  "https://icomply.agiliosoftware.io";
+      var OPEN_ID_BASE_URL = "https://sso.agiliosoftware.io/";
+      var PENDO_KEY = "52a444c3-b2ef-41f1-7fbf-d5918eaf8f08";
+      var USE_APP_SWITCHER = true;
+      var APP_SWITCHER_IPLAN_URL = "https://iplan.agiliosoftware.io";
+      var APP_SWITCHER_ITEAM_URL = "https://iteam-staging.agiliosoftware.com/";
+      var APP_SWITCHER_ILEARN_URL = "https://dental-ilearn.clarity-connect.co.uk/";
+      var APP_SWITCHER_ISERVICE_URL = "https://iservice-staging.agiliosoftware.io/";
+      var APP_SWITCHER_ISHOP_URL = "https://agilio-dental-shop.ohso-staging.co.uk";
+    </script>
+
+      <style nonce="">
+  /* Offset the Salesforce chat window slightly to avoid Pendo button overlap */
+  #embeddedMessagingFrame.isMaximized {
+    margin-right: 50px;
+  }
+</style>
+
+    
+  
+
+
+
+
+<!-- Chat Widget Integration -->
+<script src="http://localhost:9080/chat-widget.min.js"></script>
+<script>
+  // Wait for widget to load before initializing
+  (function initWidget() {
+    if (typeof window.ChatWidget !== 'undefined') {
+      console.log('ChatWidget found, initializing...');
+      
+      window.ChatWidget.init({
+        tenantId: '1f2cf4cd-99a2-41a0-8e9f-9530b482c7d9',
+        apiEndpoint: 'http://localhost:8001/api/chat/message',
+        position: 'bottom-right',
+        title: 'Compliance Assistant',
+        theme: {
+          primaryColor: '#ffbe00',
+          headerColor: '#ffbe00',
+          userMessageColor: '#484e61',
+          promptButtonColor: '#484e61',
+          textColor: '#484e61',
+        },
+        greeting: 'Hello! I can help you with compliance questions. How can I assist you today?',
+        onFootnoteClick: async function(value) {
+          console.log('Footnote clicked, Document ID:', value);
+          
+          // Update document title
+          const titleElement = document.getElementById('document-title');
+          if (titleElement) {
+            titleElement.textContent = 'Loading...';
+          }
+          
+          // Find the document-content div by ID
+          const contentDiv = document.getElementById('document-main-content');
+          if (!contentDiv) {
+            console.error('Document content div not found');
+            return;
+          }
+          
+          // Show loading state
+          contentDiv.innerHTML = '<p style="padding: 20px; text-align: center;">Loading document...</p>';
+          
+          try {
+            // Call Document API
+            const response = await fetch(`http://localhost:8004/api/document/${encodeURIComponent(value)}`);
+            
+            if (!response.ok) {
+              throw new Error(`Failed to fetch document: ${response.status} ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            console.log('Document fetched:', data.metadata);
+            
+            // Update title with document name
+            if (titleElement) {
+              titleElement.textContent = data.metadata.documentName || value;
+            }
+            
+            // Update metadata fields
+            const versionElement = document.getElementById('metadata-version');
+            if (versionElement && data.metadata.version) {
+              versionElement.textContent = data.metadata.version;
+            }
+            
+            const dateElement = document.getElementById('metadata-date');
+            if (dateElement && data.metadata.lastEdited) {
+              const date = new Date(data.metadata.lastEdited);
+              dateElement.textContent = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+            
+            const categoryElement = document.getElementById('metadata-category');
+            if (categoryElement && data.metadata.category) {
+              categoryElement.textContent = data.metadata.category;
+            }
+            
+            const codeElement = document.getElementById('metadata-code');
+            if (codeElement && data.metadata.code) {
+              codeElement.textContent = data.metadata.code;
+            }
+            
+            const folderElement = document.getElementById('metadata-folder');
+            if (folderElement && data.metadata.folder) {
+              folderElement.textContent = data.metadata.folder;
+            }
+            
+            // Render document content as HTML
+            contentDiv.innerHTML = data.content;
+            
+            // Scroll to top of document AFTER content is loaded
+            setTimeout(function() {
+              contentDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+          } catch (error) {
+            console.error('Error fetching document:', error);
+            contentDiv.innerHTML = `
+              <div style="padding: 20px; color: #d32f2f;">
+                <h3>Error Loading Document</h3>
+                <p>${error.message}</p>
+                <p style="font-size: 0.9em; color: #666;">Document ID: ${value}</p>
+              </div>
+            `;
+            
+            if (titleElement) {
+              titleElement.textContent = 'Error';
+            }
+          }
+        },
+        onUserMessage: function(message) {
+          console.log('User message:', message);
+          window.ChatWidget.setThinking(true);
+          
+          fetch('http://localhost:8001/api/chat/message', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              message: message,
+              tenant_id: '1f2cf4cd-99a2-41a0-8e9f-9530b482c7d9'
+            })
+          })
+          .then(response => response.json())
+          .then(data => {
+            console.log('API response:', data);
+            console.log('Follow-up prompts:', data.follow_up_prompts);
+            window.ChatWidget.setThinking(false);
+            
+            // API returns snake_case, not camelCase
+            window.ChatWidget.receiveMessage(
+              data.response || data.message,
+              data.follow_up_prompts || [],
+              data.footnotes || []
+            );
+          })
+          .catch(error => {
+            console.error('Error sending message:', error);
+            window.ChatWidget.setThinking(false);
+            window.ChatWidget.receiveMessage(
+              'Sorry, there was an error processing your message. Please try again.'
+            );
+          });
+        }
+      });
+    } else {
+      console.log('ChatWidget not yet loaded, retrying...');
+      setTimeout(initWidget, 100);
+    }
+  })();
+</script>
+
+</body></html>
+

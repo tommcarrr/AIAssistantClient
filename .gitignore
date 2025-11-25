@@ -28,6 +28,11 @@ coverage/
 .env.test.local
 .env.production.local
 
+# SSL Certificates (never commit private keys)
+nginx/certs/*.crt
+nginx/certs/*.key
+nginx/certs/*.pem
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

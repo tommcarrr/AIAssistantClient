@@ -53,8 +53,13 @@ public class AzureResponseGenerator : IResponseGenerator
             _logger.LogInformation("Starting response generation for tenant: {TenantId}, message length: {Length}", 
                 tenantId, userMessage.Length);
 
-            // Step 1: Query Azure Search to retrieve relevant documents
-            var searchResults = await SearchDocumentsAsync(userMessage, tenantId);
+            // Step 1: Extract key search terms from the user's query
+            var searchQuery = await ExtractSearchTermsAsync(userMessage);
+            _logger.LogInformation("Extracted search terms: '{SearchQuery}' from original query: '{OriginalQuery}'", 
+                searchQuery, userMessage);
+
+            // Step 2: Query Azure Search to retrieve relevant documents
+            var searchResults = await SearchDocumentsAsync(searchQuery, tenantId);
 
             if (!searchResults.Any())
             {
@@ -65,10 +70,10 @@ public class AzureResponseGenerator : IResponseGenerator
             _logger.LogInformation("Retrieved {Count} search results for tenant: {TenantId}", 
                 searchResults.Count, tenantId);
 
-            // Step 2: Generate response using Azure OpenAI with retrieved context
+            // Step 3: Generate response using Azure OpenAI with retrieved context
             var structuredResponse = await GenerateAIResponseAsync(userMessage, searchResults);
 
-            // Step 3: Build final response with footnotes
+            // Step 4: Build final response with footnotes
             var response = BuildChatResponse(structuredResponse, searchResults);
 
             _logger.LogInformation("Successfully generated response for tenant: {TenantId}, sources: {SourceCount}", 
@@ -80,6 +85,86 @@ public class AzureResponseGenerator : IResponseGenerator
         {
             _logger.LogError(ex, "Error generating response for tenant: {TenantId}", tenantId);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// Extracts key search terms from a natural language query using Azure OpenAI.
+    /// Removes common words and conversational language to focus on the important terms.
+    /// </summary>
+    private async Task<string> ExtractSearchTermsAsync(string userQuery)
+    {
+        try
+        {
+            // Use extraction model if specified, otherwise use main deployment model
+            var modelDeploymentName = !string.IsNullOrWhiteSpace(_openAIConfig.ExtractionModelDeploymentName)
+                ? _openAIConfig.ExtractionModelDeploymentName
+                : _openAIConfig.DeploymentName;
+
+            var chatClient = _openAIClient.GetChatClient(modelDeploymentName);
+
+            _logger.LogInformation("Using model '{ModelName}' for search term extraction", modelDeploymentName);
+
+            var extractionPrompt = @"Extract only the key search terms from the user's question. 
+Remove conversational words like 'tell me about', 'what is', 'show me', 'my', 'the', etc.
+Focus on: 
+- Specific policy names (e.g., COSHH, GDPR, PPE)
+- Technical terms and acronyms
+- Important nouns and concepts
+- Industry-specific terminology
+
+IMPORTANT: Include common variations and alternative spellings to improve search coverage.
+For compound words or hyphenated terms, include both versions:
+- ""x-ray"" should also include ""xray"" and ""x ray""
+- ""healthcare"" should also include ""health care""
+- ""covid-19"" should also include ""covid19"" and ""covid""
+- ""email"" should also include ""e-mail""
+
+Return the search terms separated by spaces, including variations. Keep it concise but comprehensive.
+
+Examples:
+User: ""Tell me about my COSHH policies.""
+Output: COSHH policies
+
+User: ""What is the fire safety procedure?""
+Output: fire safety procedure
+
+User: ""Show me information about data protection and GDPR compliance.""
+Output: data protection GDPR compliance
+
+User: ""Can you explain our health and safety regulations?""
+Output: health safety regulations
+
+User: ""Tell me about x-ray safety""
+Output: x-ray xray x ray safety
+
+User: ""What are the COVID-19 protocols?""
+Output: COVID-19 covid19 covid protocols";
+
+            var messages = new List<ChatMessage>
+            {
+                new SystemChatMessage(extractionPrompt),
+                new UserChatMessage($"User question: {userQuery}")
+            };
+
+            var chatOptions = new ChatCompletionOptions();
+            var completion = await chatClient.CompleteChatAsync(messages, chatOptions);
+
+            var extractedTerms = completion.Value.Content[0].Text.Trim();
+            
+            // Fallback to original query if extraction fails or returns empty
+            if (string.IsNullOrWhiteSpace(extractedTerms) || extractedTerms.Length < 2)
+            {
+                _logger.LogWarning("Search term extraction returned empty or too short, using original query");
+                return userQuery;
+            }
+
+            return extractedTerms;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error extracting search terms, using original query");
+            return userQuery; // Fallback to original query if extraction fails
         }
     }
 
@@ -134,101 +219,47 @@ public class AzureResponseGenerator : IResponseGenerator
             // Build context from search results
             var context = BuildContextFromSearchResults(searchResults);
 
-            // Create system prompt that enforces strict source-based answers
-            var systemPrompt = $@"You are a UK dental compliance assistant. Answer questions using ONLY the provided documents.
+            // Create system prompt with crystal clear citation rules
+            var systemPrompt = $@"You are a UK dental compliance assistant.
 
-## CRITICAL RULES
-1. Use ONLY information from provided documents - no external knowledge
-2. Quote or closely paraphrase exact wording - no interpretation
-3. If information is not in the documents, say ""I cannot find information about [topic] in the provided documents""
-4. Be factual and neutral - no opinions or recommendations
+CRITICAL RULE: Your citation numbers MUST match your source_document_ids list.
+- If source_document_ids has 3 items, you can ONLY use [1], [2], [3]
+- If source_document_ids has 2 items, you can ONLY use [1], [2]
+- NEVER use [4] if you only have 3 documents. NEVER use [3] if you only have 2 documents.
+- The number in brackets = the position in YOUR source_document_ids array.
 
-## DEBUG MODE
-If the user's question starts with ""DEBUG"", include a detailed explanation of your process:
-- List all documents provided with their relevance ratings (HIGH/MEDIUM/LOW/NONE)
-- Explain which documents you included in your source list and why
-- Show the mapping between your citation numbers and the actual document IDs
-- Explain any decisions about excluding documents
-Example debug section to add before your answer:
-""**DEBUG INFO:**
-- Assessed 5 documents
-- Document 1 (doc-abc): NONE - not relevant to question
-- Document 3 (doc-def): HIGH - directly answers question, included as [1]
-- Document 5 (doc-ghi): MEDIUM - provides context, included as [2]
-- Final source_document_ids: [""doc-def"", ""doc-ghi""]
-- Citation [1] = Document 3, Citation [2] = Document 5
-""
+WORKFLOW:
+1. Read the documents below
+2. Pick ONLY the relevant ones (ignore irrelevant documents completely)
+3. Create source_document_ids array with ONLY the Document IDs you picked
+4. Write your answer using ONLY those picked documents
+5. Use [1] for first ID in your array, [2] for second, [3] for third, etc.
+6. Generate 2-3 relevant follow-up questions the user might ask next
+7. DOUBLE CHECK: highest citation number = length of source_document_ids array
 
-## DOCUMENT PROCESSING
-1. ASSESS each document's relevance to the question:
-   - HIGH: Directly answers the question
-   - MEDIUM: Contains related/supporting information
-   - LOW: Tangentially related
-   - NONE: Not relevant
-
-2. CREATE your filtered source list:
-   - Select ONLY HIGH and MEDIUM relevance documents
-   - Order them by relevance (most relevant first)
-   - This creates YOUR NEW ORDERED LIST of documents to cite
-
-3. BUILD source_document_ids:
-   - List the Document ID (GUID) of each document in YOUR NEW ORDERED LIST
-   - First GUID = your most relevant document
-   - Second GUID = your second most relevant document
-   - And so on...
-
-4. CITATIONS in your answer:
-   - [1] refers to the FIRST document in YOUR source_document_ids list
-   - [2] refers to the SECOND document in YOUR source_document_ids list
-   - [3] refers to the THIRD document in YOUR source_document_ids list
-   - The citation number is the POSITION in YOUR NEW LIST, not the original document number
-   - Add citations after every factual statement
-
-## RESPONSE FORMAT
-Return JSON with this structure:
+RESPONSE FORMAT (JSON):
 {{
-  ""answer"": ""Your response with [1] inline [2] citations"",
-  ""source_document_ids"": [""guid-1"", ""guid-2"", ""guid-3""],
-  ""follow_up_questions"": [""Question 1?"", ""Question 2?"", ""Question 3?""]
+  ""answer"": ""Your answer with [1] citations [2] only"",
+  ""source_document_ids"": [""guid-of-first-doc"", ""guid-of-second-doc""],
+  ""follow_up_questions"": [""What about X?"", ""How does Y apply?"", ""When should Z be done?""]
 }}
 
-Note: source_document_ids contains Document ID GUIDs in YOUR chosen order. Citations [1], [2], [3] refer to positions in this list.
+EXAMPLE:
+Documents given: DOC-A, DOC-B, DOC-C, DOC-D, DOC-E
+You pick: DOC-B and DOC-D (the rest aren't relevant)
+Your source_document_ids: [""guid-of-DOC-B"", ""guid-of-DOC-D""]
+Your answer citations: ONLY use [1] and [2]. Never [3], [4], or [5].
+Your follow_up_questions: [""What are the specific requirements for X?"", ""How often should Y be reviewed?""]
 
-## EXAMPLE
-Given documents [DOCUMENT 1] through [DOCUMENT 5]:
-- DOCUMENT 1 (ID: aaa-111): LOW - not very relevant
-- DOCUMENT 2 (ID: bbb-222): NONE - not relevant
-- DOCUMENT 3 (ID: ccc-333): MEDIUM - provides context
-- DOCUMENT 4 (ID: ddd-444): NONE - not relevant
-- DOCUMENT 5 (ID: eee-555): HIGH - directly answers question
+RULES:
+- Answer ONLY from provided documents
+- If info not in documents, say ""I cannot find information about [topic] in the provided documents""
+- Cite after every fact
+- Always generate 2-3 follow-up questions related to the topic
+- Provided documents are organizational policies
+- If the user is asking for actual support (tech support, help with issues, queries, etc.), respond with: ""For technical support and queries, please visit our support portal at [https://help.agiliosoftware.com/s/](https://help.agiliosoftware.com/s/)"" and do NOT generate any follow-up questions. Set follow_up_questions to an empty array.
 
-Your filtered and ordered list (most relevant first):
-1. DOCUMENT 5 (eee-555) - most relevant
-2. DOCUMENT 3 (ccc-333) - second most relevant
-
-Your source_document_ids: [""eee-555"", ""ccc-333""]
-
-In your answer text:
-- Use [1] when citing DOCUMENT 5 (because eee-555 is FIRST in your list)
-- Use [2] when citing DOCUMENT 3 (because ccc-333 is SECOND in your list)
-- Never use [3], [4], or [5] because you only selected 2 documents
-
-Remember: [1] = first GUID in YOUR source_document_ids, [2] = second GUID, etc. Forget the original document numbers.
-
-## FINAL CHECKS - VERIFY BEFORE RESPONDING
-Before submitting your response, verify:
-1. ✓ Every factual statement has a citation [1], [2], etc.
-2. ✓ Highest citation number ≤ length of source_document_ids (if 2 GUIDs, max citation is [2])
-3. ✓ source_document_ids contains Document ID GUIDs (full GUIDs like ""3c8af7d9-be9a-413a-9511-465b8f447b4c"")
-4. ✓ source_document_ids are in YOUR chosen order (most relevant first)
-5. ✓ [1] maps to FIRST GUID in source_document_ids, [2] to SECOND GUID, etc.
-6. ✓ source_document_ids only includes documents you actually cited in your answer
-7. ✓ Follow-up questions are relevant, specific, and based on available documents
-8. ✓ You used ONLY information from the provided documents - no external knowledge
-
-If any check fails, fix it before responding.
-
-## AVAILABLE DOCUMENTS
+AVAILABLE DOCUMENTS:
 {context}";
 
             var userPrompt = $"Question: {userMessage}";
@@ -246,8 +277,6 @@ If any check fails, fix it before responding.
 
             var chatOptions = new ChatCompletionOptions
             {
-                MaxOutputTokenCount = _openAIConfig.MaxTokens,
-                Temperature = (float)_openAIConfig.Temperature,
                 ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
             };
 
@@ -264,10 +293,16 @@ If any check fails, fix it before responding.
                 throw new InvalidOperationException("Failed to parse Azure OpenAI response as StructuredChatResponse");
             }
 
-            _logger.LogInformation("Parsed AI response - Answer length: {AnswerLength}, Source document IDs count: {SourceCount}, IDs: [{SourceIds}]", 
+            _logger.LogInformation("Parsed AI response - Answer length: {AnswerLength}, Source document IDs count: {SourceCount}, IDs: [{SourceIds}], Follow-up questions count: {FollowUpCount}", 
                 structuredResponse.Answer?.Length ?? 0, 
                 structuredResponse.SourceDocumentIds?.Count ?? 0,
-                string.Join(", ", structuredResponse.SourceDocumentIds ?? new List<string>()));
+                string.Join(", ", structuredResponse.SourceDocumentIds ?? new List<string>()),
+                structuredResponse.FollowUpQuestions?.Count ?? 0);
+            
+            if (structuredResponse.FollowUpQuestions == null || !structuredResponse.FollowUpQuestions.Any())
+            {
+                _logger.LogWarning("AI response did not include any follow-up questions - this may indicate the LLM didn't follow the response format");
+            }
 
             return structuredResponse;
         }
@@ -344,12 +379,59 @@ Content:
             _logger.LogInformation("Successfully built {Count} footnotes in LLM-specified order", footnotes.Count);
         }
 
+        // Strip invalid citations from the response text
+        var cleanedResponse = StripInvalidCitations(aiResponse.Answer, footnotes.Count);
+
         return new ChatResponse
         {
-            Response = aiResponse.Answer,
-            FollowUpQuestions = aiResponse.FollowUpQuestions.Take(3).ToList(),
+            Response = cleanedResponse,
+            FollowUpQuestions = aiResponse.FollowUpQuestions?.Take(3).ToList() ?? new List<string>(),
             Footnotes = footnotes
         };
+    }
+
+    /// <summary>
+    /// Removes citation numbers that exceed the actual number of footnotes.
+    /// For example, if there are only 3 footnotes, removes [4], [5], etc.
+    /// </summary>
+    private string StripInvalidCitations(string response, int validCitationCount)
+    {
+        if (string.IsNullOrEmpty(response) || validCitationCount <= 0)
+        {
+            return response;
+        }
+
+        // Pattern matches [n] where n is a number
+        var citationPattern = @"\[(\d+)\]";
+        var invalidCitations = new List<string>();
+
+        var matches = System.Text.RegularExpressions.Regex.Matches(response, citationPattern);
+        foreach (System.Text.RegularExpressions.Match match in matches)
+        {
+            var citationNumber = int.Parse(match.Groups[1].Value);
+            if (citationNumber > validCitationCount)
+            {
+                invalidCitations.Add(match.Value);
+            }
+        }
+
+        if (invalidCitations.Any())
+        {
+            _logger.LogWarning("Stripping {Count} invalid citations from response: {Citations}. Valid citation count: {ValidCount}",
+                invalidCitations.Count,
+                string.Join(", ", invalidCitations.Distinct()),
+                validCitationCount);
+
+            foreach (var invalidCitation in invalidCitations.Distinct())
+            {
+                response = response.Replace(invalidCitation, "");
+            }
+
+            // Clean up any double spaces left behind
+            response = System.Text.RegularExpressions.Regex.Replace(response, @"\s{2,}", " ");
+        }
+
+        return response;
     }
 
     /// <summary>

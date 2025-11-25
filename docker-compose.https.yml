@@ -1,0 +1,184 @@
+services:
+  # NGINX Reverse Proxy with SSL Termination
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: icomply-nginx-proxy
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx-ssl.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - chatbot-network
+    depends_on:
+      - dotnet-api
+      - document-api
+      - django-backend
+      - icomply-frontend
+      - widget-cdn
+      - sample-app
+      - icomply-demo
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "https://localhost/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # .NET ChatBotAPI - Core response generation service
+  dotnet-api:
+    build:
+      context: ./iComplyPOC/dotnet-api
+      dockerfile: Dockerfile
+    container_name: icomply-dotnet-api
+    expose:
+      - "8003"
+    networks:
+      - chatbot-network
+    environment:
+      - ASPNETCORE_URLS=http://+:8003
+      - ASPNETCORE_ENVIRONMENT=Development
+      # Toggle between mock responses and Azure services
+      - UseAzureServices=${USE_AZURE_SERVICES:-false}
+      # Azure Cognitive Search Configuration
+      - AzureSearch__Endpoint=${AZURE_SEARCH_ENDPOINT:-}
+      - AzureSearch__ApiKey=${AZURE_SEARCH_API_KEY:-}
+      - AzureSearch__IndexName=${AZURE_SEARCH_INDEX_NAME:-icomply-documents}
+      - AzureSearch__TopResults=${AZURE_SEARCH_TOP_RESULTS:-5}
+      # Azure OpenAI Configuration
+      - AzureOpenAI__Endpoint=${AZURE_OPENAI_ENDPOINT:-}
+      - AzureOpenAI__ApiKey=${AZURE_OPENAI_API_KEY:-}
+      - AzureOpenAI__DeploymentName=${AZURE_OPENAI_DEPLOYMENT_NAME:-gpt-4}
+      - AzureOpenAI__ExtractionModelDeploymentName=${AZURE_OPENAI_EXTRACTION_MODEL_DEPLOYMENT_NAME:-}
+      - AzureOpenAI__MaxTokens=${AZURE_OPENAI_MAX_TOKENS:-2000}
+      - AzureOpenAI__Temperature=${AZURE_OPENAI_TEMPERATURE:-0.3}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Document API - Lightweight document retrieval service
+  document-api:
+    build:
+      context: ./iComplyPOC/dotnet-api
+      dockerfile: DocumentAPI/Dockerfile
+    container_name: icomply-document-api
+    expose:
+      - "8004"
+    networks:
+      - chatbot-network
+    environment:
+      - ASPNETCORE_URLS=http://+:8004
+      - ASPNETCORE_ENVIRONMENT=Development
+      - BlobStorage__ConnectionString=${AZURE_BLOB_CONNECTION_STRING:-}
+      - BlobStorage__ContainerName=${AZURE_BLOB_CONTAINER_NAME:-icomply-documents}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # Django Backend - Middleware proxy service
+  django-backend:
+    build:
+      context: ./iComplyPOC/django-backend
+      dockerfile: Dockerfile
+    container_name: icomply-django-backend
+    expose:
+      - "8001"
+    networks:
+      - chatbot-network
+    depends_on:
+      dotnet-api:
+        condition: service_healthy
+    environment:
+      - TENANT_ID=${TENANT_ID}
+      - DOTNET_API_URL=http://dotnet-api:8003
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://localhost,https://localhost:443}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # React Frontend - User interface
+  icomply-frontend:
+    build:
+      context: ./iComplyPOC/frontend
+      dockerfile: Dockerfile
+    container_name: icomply-frontend
+    expose:
+      - "8082"
+    networks:
+      - chatbot-network
+    depends_on:
+      django-backend:
+        condition: service_healthy
+    environment:
+      - DJANGO_API_URL=http://django-backend:8001
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Widget CDN - NGINX serving the built widget files
+  widget-cdn:
+    build:
+      context: ./widget
+      dockerfile: Dockerfile
+    container_name: chat-widget-cdn
+    expose:
+      - "80"
+    networks:
+      - chatbot-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Sample App - React application loading widget from CDN
+  sample-app:
+    build:
+      context: ./sample-app
+      dockerfile: Dockerfile
+    container_name: chat-widget-sample-app
+    expose:
+      - "80"
+    networks:
+      - chatbot-network
+    depends_on:
+      - widget-cdn
+    environment:
+      - WIDGET_CDN_URL=https://localhost/widget
+
+  # iComply Demo - Real iComply application UI with chat widget overlay
+  icomply-demo:
+    build:
+      context: ./iComplyPOC/icomply-demo
+      dockerfile: Dockerfile
+    container_name: icomply-demo
+    expose:
+      - "80"
+    networks:
+      - chatbot-network
+    depends_on:
+      - widget-cdn
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  chatbot-network:
+    driver: bridge

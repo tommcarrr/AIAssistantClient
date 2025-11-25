@@ -23,6 +23,7 @@ services:
       - AzureOpenAI__Endpoint=${AZURE_OPENAI_ENDPOINT:-}
       - AzureOpenAI__ApiKey=${AZURE_OPENAI_API_KEY:-}
       - AzureOpenAI__DeploymentName=${AZURE_OPENAI_DEPLOYMENT_NAME:-gpt-4}
+      - AzureOpenAI__ExtractionModelDeploymentName=${AZURE_OPENAI_EXTRACTION_MODEL_DEPLOYMENT_NAME:-}
       - AzureOpenAI__MaxTokens=${AZURE_OPENAI_MAX_TOKENS:-2000}
       - AzureOpenAI__Temperature=${AZURE_OPENAI_TEMPERATURE:-0.3}
     healthcheck:
@@ -31,6 +32,28 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+
+  # Document API - Lightweight document retrieval service
+  document-api:
+    build:
+      context: ./iComplyPOC/dotnet-api
+      dockerfile: DocumentAPI/Dockerfile
+    container_name: icomply-document-api
+    ports:
+      - "8004:8004"
+    networks:
+      - chatbot-network
+    environment:
+      - ASPNETCORE_URLS=http://+:8004
+      - ASPNETCORE_ENVIRONMENT=Development
+      - BlobStorage__ConnectionString=${AZURE_BLOB_CONNECTION_STRING:-}
+      - BlobStorage__ContainerName=${AZURE_BLOB_CONTAINER_NAME:-icomply-documents}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
 
   # Django Backend - Middleware proxy service
   django-backend:
@@ -48,7 +71,7 @@ services:
     environment:
       - TENANT_ID=${TENANT_ID}
       - DOTNET_API_URL=http://dotnet-api:8003
-      - ALLOWED_ORIGINS=http://localhost:8082,http://icomply-frontend:8082
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:8082,http://localhost:8083}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8001/api/health/"]
       interval: 30s
@@ -109,6 +132,25 @@ services:
       - widget-cdn
     environment:
       - WIDGET_CDN_URL=http://widget-cdn:80
+
+  # iComply Demo - Real iComply application UI with chat widget overlay
+  icomply-demo:
+    build:
+      context: ./iComplyPOC/icomply-demo
+      dockerfile: Dockerfile
+    container_name: icomply-demo
+    ports:
+      - "80:80"
+    networks:
+      - chatbot-network
+    depends_on:
+      - widget-cdn
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 networks:
   chatbot-network:

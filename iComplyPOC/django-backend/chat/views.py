@@ -122,6 +122,7 @@ class ChatAPIView(APIView):
                 )
             
             logger.info(f"Successfully processed chat request")
+            logger.debug(f"Sending response to frontend: follow_up_prompts={response_serializer.validated_data.get('follow_up_prompts', [])}")
             return Response(
                 response_serializer.validated_data,
                 status=status.HTTP_200_OK

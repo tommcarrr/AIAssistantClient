@@ -158,6 +158,9 @@ const App = React.createClass<Record<string, never>, AppState>({
         // Send response back to widget if it's available
         if (window.ChatWidget && window.ChatWidget.receiveMessage) {
           try {
+            console.log('Follow-up prompts received:', response.follow_up_prompts);
+            console.log('Number of follow-up prompts:', (response.follow_up_prompts || []).length);
+            
             window.ChatWidget.receiveMessage(
               response.response,
               response.follow_up_prompts || [],
